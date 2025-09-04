@@ -1,0 +1,39 @@
+# Backend Development Dockerfile - NestJS
+# Bu Dockerfile, NestJS uygulaması için geliştirme ortamını kurar
+
+# Node.js version - Alpine Linux tabanlı hafif imaj
+ARG NODE_VERSION=20.11.0-alpine
+
+# Development Stage
+FROM node:${NODE_VERSION} AS development
+
+# Geliştirme ortamı için environment variable
+ENV NODE_ENV=development
+
+# Çalışma dizinini ayarla
+WORKDIR /app
+
+# Package dosyalarını kopyala (Docker cache optimizasyonu için)
+COPY package*.json ./
+
+# Dependencies'leri yükle (cache mount ile hızlandırma)
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --only=development
+
+# Global olarak NestJS CLI'yi yükle
+RUN npm install -g @nestjs/cli
+
+# Prisma CLI'yi global olarak yükle
+RUN npm install -g prisma
+
+# Uygulama kaynak kodunu kopyala
+COPY . .
+
+# Prisma client'ını generate et
+RUN npx prisma generate
+
+# Port'ları expose et
+EXPOSE 3001 9229
+
+# Geliştirme sunucusunu debug mode ile başlat
+CMD ["npm", "run", "start:debug"]

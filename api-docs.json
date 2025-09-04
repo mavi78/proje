@@ -1,0 +1,5161 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "description": "API'nin çalışır durumda olduğunu kontrol eder",
+        "operationId": "AppController_getHello_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API başarıyla çalışıyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "example": "Beauty Salon API v1.0 - Çalışıyor!"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ana API durumu",
+        "tags": ["App"]
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "description": "API'nin temel durum bilgilerini getirir (detaylı sağlık kontrolü için /api/v1/health kullanın)",
+        "operationId": "AppController_getStatus_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API durum bilgileri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "service": {
+                      "type": "string",
+                      "example": "Beauty Salon Management API"
+                    },
+                    "version": { "type": "string", "example": "1.0.0" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "API durum kontrolü",
+        "tags": ["App"]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "Email ve şifre ile kullanıcı girişi yapar, JWT token döner",
+        "operationId": "AuthController_login_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Başarılı giriş",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "description": "JWT access token"
+                    },
+                    "refreshToken": {
+                      "type": "string",
+                      "description": "JWT refresh token"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "number" },
+                        "email": { "type": "string" },
+                        "firstName": { "type": "string" },
+                        "lastName": { "type": "string" },
+                        "role": {
+                          "type": "string",
+                          "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                        }
+                      }
+                    },
+                    "_metadata": {
+                      "type": "object",
+                      "properties": {
+                        "version": { "type": "string", "example": "v1" },
+                        "timestamp": { "type": "string", "format": "date-time" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Geçersiz kimlik bilgileri" },
+          "403": { "description": "CSRF token eksik veya geçersiz" }
+        },
+        "security": [{ "CSRF-token": [] }],
+        "summary": "Kullanıcı girişi",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "description": "Yeni kullanıcı hesabı oluşturur",
+        "operationId": "AuthController_register_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Başarılı kayıt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": { "type": "string", "enum": ["CUSTOMER"] },
+                    "_metadata": {
+                      "type": "object",
+                      "properties": {
+                        "version": { "type": "string", "example": "v1" },
+                        "timestamp": { "type": "string", "format": "date-time" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri veya email zaten kullanımda" },
+          "403": { "description": "CSRF token eksik veya geçersiz" }
+        },
+        "security": [{ "CSRF-token": [] }],
+        "summary": "Kullanıcı kaydı",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Refresh token ile yeni access token alır",
+        "operationId": "AuthController_refresh_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "description": "Geçerli refresh token"
+                  }
+                },
+                "required": ["refreshToken"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Başarılı token yenileme",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "description": "Yeni JWT access token"
+                    },
+                    "refreshToken": {
+                      "type": "string",
+                      "description": "Yeni JWT refresh token"
+                    },
+                    "_metadata": {
+                      "type": "object",
+                      "properties": {
+                        "version": { "type": "string", "example": "v1" },
+                        "timestamp": { "type": "string", "format": "date-time" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Geçersiz veya süresi dolmuş refresh token" },
+          "403": { "description": "CSRF token eksik veya geçersiz" }
+        },
+        "security": [{ "CSRF-token": [] }],
+        "summary": "Token yenileme",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "description": "Sistem içindeki tüm kullanıcıları listeler (sadece admin)",
+        "operationId": "UsersController_findAll_v1",
+        "parameters": [
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "description": "Kullanıcı rolüne göre filtreleme",
+            "schema": {
+              "enum": ["ADMIN", "STAFF", "CUSTOMER"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Kullanıcı listesi başarıyla getirildi" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetersiz yetki - sadece admin erişebilir" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Tüm kullanıcıları listele",
+        "tags": ["users"]
+      },
+      "post": {
+        "description": "Sistem için yeni kullanıcı oluşturur (sadece admin)",
+        "operationId": "UsersController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Kullanıcı oluşturma verileri",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUserDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kullanıcı başarıyla oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                    },
+                    "phone": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri veya email zaten kullanımda" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetersiz yetki - sadece admin erişebilir" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni kullanıcı oluştur",
+        "tags": ["users"]
+      }
+    },
+    "/api/v1/users/profile": {
+      "get": {
+        "description": "Giriş yapmış kullanıcının kendi profil bilgilerini getirir",
+        "operationId": "UsersController_getProfile_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profil bilgileri başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                    },
+                    "phone": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Yetkisiz erişim" },
+          "404": { "description": "Kullanıcı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kendi profil bilgilerini getir",
+        "tags": ["users"]
+      },
+      "put": {
+        "description": "Giriş yapmış kullanıcının kendi profil bilgilerini günceller",
+        "operationId": "UsersController_updateProfile_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Profil güncelleme verileri (rol değiştirilemez)",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil bilgileri başarıyla güncellendi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                    },
+                    "phone": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri" },
+          "401": { "description": "Yetkisiz erişim" },
+          "404": { "description": "Kullanıcı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kendi profil bilgilerini güncelle",
+        "tags": ["users"]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "description": "ID ile kullanıcı detayını getirir (admin veya kendi profili)",
+        "operationId": "UsersController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kullanıcı ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kullanıcı detayları başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                    },
+                    "phone": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": {
+            "description": "Bu kullanıcı bilgilerine erişim yetkiniz yok"
+          },
+          "404": { "description": "Kullanıcı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kullanıcı detayını getir",
+        "tags": ["users"]
+      },
+      "put": {
+        "description": "Kullanıcı bilgilerini günceller (admin veya kendi profili)",
+        "operationId": "UsersController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kullanıcı ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Kullanıcı güncelleme verileri",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kullanıcı bilgileri başarıyla güncellendi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "number" },
+                    "email": { "type": "string" },
+                    "firstName": { "type": "string" },
+                    "lastName": { "type": "string" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN", "STAFF", "CUSTOMER"]
+                    },
+                    "phone": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": {
+            "description": "Bu kullanıcı bilgilerini güncelleme yetkiniz yok"
+          },
+          "404": { "description": "Kullanıcı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kullanıcı bilgilerini güncelle",
+        "tags": ["users"]
+      },
+      "delete": {
+        "description": "Kullanıcıyı sistemden siler (sadece admin, kendi hesabını silemez)",
+        "operationId": "UsersController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kullanıcı ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kullanıcı başarıyla silindi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Kullanıcı başarıyla silindi"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": {
+            "description": "Yetersiz yetki veya kendi hesabını silme girişimi"
+          },
+          "404": { "description": "Kullanıcı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kullanıcıyı sil",
+        "tags": ["users"]
+      }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "StaffController_findAll_v1",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışan listesi başarıyla getirildi" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetki yetersiz" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Tüm çalışanları listeler",
+        "tags": ["staff"]
+      },
+      "post": {
+        "description": "Sisteme yeni çalışan ekler (sadece admin)",
+        "operationId": "StaffController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateStaffDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Çalışan başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri" },
+          "403": { "description": "Yetersiz yetki - sadece admin erişebilir" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni çalışan oluştur",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/staff/dashboard": {
+      "get": {
+        "description": "Çalışanın kendi dashboard verilerini getirir (admin için staff ID gerekli)",
+        "operationId": "StaffController_getDashboard_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Dashboard verileri başarıyla getirildi" },
+          "403": { "description": "Yetersiz yetki" },
+          "404": { "description": "Çalışan kaydı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan dashboard verileri",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/staff/{id}": {
+      "get": {
+        "description": "ID ile çalışan detaylarını getirir (admin tüm çalışanları, staff sadece kendini)",
+        "operationId": "StaffController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışan detayları başarıyla getirildi" },
+          "403": {
+            "description": "Bu çalışan bilgilerine erişim yetkiniz yok"
+          },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan detayını getir",
+        "tags": ["staff"]
+      },
+      "put": {
+        "description": "Çalışan bilgilerini günceller (admin tüm çalışanları, staff sadece kendini)",
+        "operationId": "StaffController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateStaffDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Çalışan bilgileri başarıyla güncellendi" },
+          "400": { "description": "Geçersiz veri" },
+          "403": {
+            "description": "Bu çalışan bilgilerini güncelleme yetkiniz yok"
+          },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan bilgilerini güncelle",
+        "tags": ["staff"]
+      },
+      "delete": {
+        "description": "Çalışanı sistemden siler (sadece admin)",
+        "operationId": "StaffController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Çalışan başarıyla silindi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Çalışan başarıyla silindi"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Yetersiz yetki - sadece admin erişebilir" },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışanı sil",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/staff/{id}/dashboard": {
+      "get": {
+        "description": "Belirli bir çalışanın dashboard verilerini getirir (sadece admin)",
+        "operationId": "StaffController_getStaffDashboard_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Dashboard verileri başarıyla getirildi" },
+          "403": { "description": "Yetersiz yetki - sadece admin erişebilir" },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan dashboard verileri (admin)",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/staff/{id}/block-availability": {
+      "post": {
+        "operationId": "StaffController_blockAvailability_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BlockAvailabilityDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Müsaitlik başarıyla bloke edildi" },
+          "400": { "description": "Geçersiz veri" },
+          "404": { "description": "Çalışan bulunamadı" },
+          "409": { "description": "Çakışan randevular mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışanın müsaitlik durumunu bloke eder",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/staff/{id}/working-hours": {
+      "post": {
+        "operationId": "StaffController_setWorkingHours_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkingHoursDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Çalışma saatleri başarıyla ayarlandı" },
+          "400": { "description": "Geçersiz veri" },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışanın çalışma saatlerini ayarlar",
+        "tags": ["staff"]
+      },
+      "get": {
+        "operationId": "StaffController_getWorkingHours_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışma saatleri başarıyla getirildi" },
+          "404": { "description": "Çalışan bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışanın çalışma saatlerini getirir",
+        "tags": ["staff"]
+      }
+    },
+    "/api/v1/working-hours": {
+      "post": {
+        "description": "Yeni çalışma saati kaydı oluşturur (sadece admin)",
+        "operationId": "WorkingHoursController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateWorkingHoursDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Çalışma saati başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri" },
+          "409": { "description": "Çalışma saati çakışması" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışma saati oluştur",
+        "tags": ["working-hours"]
+      },
+      "get": {
+        "description": "Filtreleme parametreleri ile çalışma saatlerini getirir",
+        "operationId": "WorkingHoursController_findAll_v1",
+        "parameters": [
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID ile filtreleme",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "dayOfWeek",
+            "required": false,
+            "in": "query",
+            "description": "Haftanın günü ile filtreleme",
+            "schema": {
+              "example": "MONDAY",
+              "type": "string",
+              "enum": [
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY"
+              ]
+            }
+          },
+          {
+            "name": "specificDate",
+            "required": false,
+            "in": "query",
+            "description": "Belirli bir tarih ile filtreleme",
+            "schema": { "example": "2024-12-31", "type": "string" }
+          },
+          {
+            "name": "isSpecialDay",
+            "required": false,
+            "in": "query",
+            "description": "Özel günleri filtreleme",
+            "schema": { "example": false, "type": "boolean" }
+          },
+          {
+            "name": "activeStaffOnly",
+            "required": false,
+            "in": "query",
+            "description": "Sadece aktif çalışanların saatlerini getir",
+            "schema": { "default": true, "example": true, "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışma saatleri başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışma saatlerini listele",
+        "tags": ["working-hours"]
+      }
+    },
+    "/api/v1/working-hours/availability/{date}": {
+      "get": {
+        "description": "Belirli bir tarih için çalışma saatleri ve müsaitlik bilgisi",
+        "operationId": "WorkingHoursController_checkAvailability_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "description": "Kontrol edilecek tarih (YYYY-MM-DD)",
+            "schema": { "example": "2024-12-31", "type": "string" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID (opsiyonel)",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Müsaitlik bilgisi başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müsaitlik kontrolü",
+        "tags": ["working-hours"]
+      }
+    },
+    "/api/v1/working-hours/{id}": {
+      "get": {
+        "description": "ID ile çalışma saati kaydını getirir",
+        "operationId": "WorkingHoursController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Çalışma saati ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışma saati başarıyla getirildi" },
+          "404": { "description": "Çalışma saati bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışma saati detayı",
+        "tags": ["working-hours"]
+      },
+      "patch": {
+        "description": "Mevcut çalışma saati kaydını günceller (sadece admin)",
+        "operationId": "WorkingHoursController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Çalışma saati ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateWorkingHoursDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Çalışma saati başarıyla güncellendi" },
+          "400": { "description": "Geçersiz veri" },
+          "404": { "description": "Çalışma saati bulunamadı" },
+          "409": { "description": "Çalışma saati çakışması" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışma saati güncelle",
+        "tags": ["working-hours"]
+      },
+      "delete": {
+        "description": "Çalışma saati kaydını siler (sadece admin)",
+        "operationId": "WorkingHoursController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Çalışma saati ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çalışma saati başarıyla silindi" },
+          "404": { "description": "Çalışma saati bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışma saati sil",
+        "tags": ["working-hours"]
+      }
+    },
+    "/api/v1/services": {
+      "get": {
+        "description": "Filtreleme parametreleri ile hizmetleri getirir",
+        "operationId": "ServicesController_findAll_v1",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Aktif hizmetleri filtreleme",
+            "schema": { "example": true, "type": "boolean" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Hizmet adında arama",
+            "schema": { "example": "saç", "type": "string" }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Kategori ID ile filtreleme",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Hizmetler başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmetleri listele",
+        "tags": ["services"]
+      },
+      "post": {
+        "description": "Salon için yeni hizmet tanımlar",
+        "operationId": "ServicesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateServiceDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Hizmet başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri formatı" },
+          "409": { "description": "Aynı isimde hizmet zaten mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni hizmet oluştur",
+        "tags": ["services"]
+      }
+    },
+    "/api/v1/services/active": {
+      "get": {
+        "description": "Sadece aktif hizmetleri getirir (cache'li)",
+        "operationId": "ServicesController_findActive_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Aktif hizmetler başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Aktif hizmetleri listele",
+        "tags": ["services"]
+      }
+    },
+    "/api/v1/services/statistics": {
+      "get": {
+        "description": "Hizmetlerle ilgili istatistikleri getirir",
+        "operationId": "ServicesController_getStatistics_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "İstatistikler başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number",
+                      "description": "Toplam hizmet sayısı"
+                    },
+                    "active": {
+                      "type": "number",
+                      "description": "Aktif hizmet sayısı"
+                    },
+                    "inactive": {
+                      "type": "number",
+                      "description": "Pasif hizmet sayısı"
+                    },
+                    "averagePrice": {
+                      "type": "number",
+                      "description": "Ortalama fiyat"
+                    },
+                    "averageDuration": {
+                      "type": "number",
+                      "description": "Ortalama süre (dakika)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmet istatistikleri",
+        "tags": ["services"]
+      }
+    },
+    "/api/v1/services/{id}": {
+      "get": {
+        "description": "ID ile belirli bir hizmetin detaylarını getirir",
+        "operationId": "ServicesController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Hizmet ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Hizmet detayları getirildi" },
+          "404": { "description": "Hizmet bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmet detayı",
+        "tags": ["services"]
+      },
+      "patch": {
+        "description": "Mevcut hizmeti günceller",
+        "operationId": "ServicesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Hizmet ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateServiceDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Hizmet başarıyla güncellendi" },
+          "404": { "description": "Hizmet bulunamadı" },
+          "409": { "description": "Aynı isimde hizmet zaten mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmet güncelle",
+        "tags": ["services"]
+      },
+      "delete": {
+        "description": "Mevcut hizmeti siler (randevusu yoksa)",
+        "operationId": "ServicesController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Hizmet ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Hizmet başarıyla silindi" },
+          "404": { "description": "Hizmet bulunamadı" },
+          "409": { "description": "Hizmetle ilişkili randevular var" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmet sil",
+        "tags": ["services"]
+      }
+    },
+    "/api/v1/services/{id}/toggle-active": {
+      "patch": {
+        "description": "Hizmeti aktif veya pasif yapar",
+        "operationId": "ServicesController_toggleActive_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Hizmet ID",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "isActive",
+            "required": true,
+            "in": "query",
+            "description": "Aktif durumu (true/false)",
+            "schema": { "example": true, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Hizmet durumu başarıyla değiştirildi" },
+          "404": { "description": "Hizmet bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hizmet durumunu değiştir",
+        "tags": ["services"]
+      }
+    },
+    "/api/v1/service-categories": {
+      "post": {
+        "description": "Salon için yeni hizmet kategorisi tanımlar",
+        "operationId": "ServiceCategoryController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Kategori başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri formatı" },
+          "409": { "description": "Aynı isimde kategori zaten mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni hizmet kategorisi oluştur",
+        "tags": ["service-categories"]
+      },
+      "get": {
+        "description": "Filtreleme parametreleri ile kategorileri getirir",
+        "operationId": "ServiceCategoryController_findAll_v1",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Aktif kategorileri filtreleme",
+            "schema": { "example": true, "type": "boolean" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Kategori adında arama",
+            "schema": { "example": "saç", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Kategoriler başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategorileri listele",
+        "tags": ["service-categories"]
+      }
+    },
+    "/api/v1/service-categories/active": {
+      "get": {
+        "description": "Sadece aktif kategorileri getirir (cache'li)",
+        "operationId": "ServiceCategoryController_findActive_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Aktif kategoriler başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Aktif kategorileri listele",
+        "tags": ["service-categories"]
+      }
+    },
+    "/api/v1/service-categories/statistics": {
+      "get": {
+        "description": "Kategorilerle ilgili istatistikleri getirir",
+        "operationId": "ServiceCategoryController_getStatistics_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "İstatistikler başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number",
+                      "description": "Toplam kategori sayısı"
+                    },
+                    "active": {
+                      "type": "number",
+                      "description": "Aktif kategori sayısı"
+                    },
+                    "inactive": {
+                      "type": "number",
+                      "description": "Pasif kategori sayısı"
+                    },
+                    "withServices": {
+                      "type": "number",
+                      "description": "Hizmeti olan kategori sayısı"
+                    },
+                    "withoutServices": {
+                      "type": "number",
+                      "description": "Hizmeti olmayan kategori sayısı"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategori istatistikleri",
+        "tags": ["service-categories"]
+      }
+    },
+    "/api/v1/service-categories/{id}": {
+      "get": {
+        "description": "ID ile belirli bir kategorinin detaylarını getirir",
+        "operationId": "ServiceCategoryController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Kategori detayları getirildi" },
+          "404": { "description": "Kategori bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategori detayı",
+        "tags": ["service-categories"]
+      },
+      "patch": {
+        "description": "Mevcut kategoriyi günceller",
+        "operationId": "ServiceCategoryController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Kategori başarıyla güncellendi" },
+          "404": { "description": "Kategori bulunamadı" },
+          "409": { "description": "Aynı isimde kategori zaten mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategori güncelle",
+        "tags": ["service-categories"]
+      },
+      "delete": {
+        "description": "Mevcut kategoriyi siler (hizmeti yoksa)",
+        "operationId": "ServiceCategoryController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Kategori başarıyla silindi" },
+          "404": { "description": "Kategori bulunamadı" },
+          "409": { "description": "Kategoriyle ilişkili hizmetler var" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategori sil",
+        "tags": ["service-categories"]
+      }
+    },
+    "/api/v1/service-categories/{id}/toggle-active": {
+      "patch": {
+        "description": "Kategoriyi aktif veya pasif yapar",
+        "operationId": "ServiceCategoryController_toggleActive_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "isActive",
+            "required": true,
+            "in": "query",
+            "description": "Aktif durumu (true/false)",
+            "schema": { "example": true, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Kategori durumu başarıyla değiştirildi" },
+          "404": { "description": "Kategori bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kategori durumunu değiştir",
+        "tags": ["service-categories"]
+      }
+    },
+    "/api/v1/appointments": {
+      "get": {
+        "description": "Tüm randevuları listeler, filtreleme ve pagination destekler",
+        "operationId": "AppointmentsController_findAll_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Randevu listesi başarıyla getirildi" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": {
+            "description": "Yetersiz yetki - sadece admin ve staff erişebilir"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu listesi (admin/staff)",
+        "tags": ["appointments"]
+      },
+      "post": {
+        "operationId": "AppointmentsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateAppointmentDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Randevu başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri" },
+          "409": { "description": "Randevu çakışması" }
+        },
+        "summary": "Yeni randevu oluştur",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/track/{trackingNumber}": {
+      "get": {
+        "operationId": "AppointmentsController_findByTrackingNumber_v1",
+        "parameters": [
+          {
+            "name": "trackingNumber",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu bilgileri getirildi" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "summary": "Takip numarası ile randevu sorgula",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/today": {
+      "get": {
+        "operationId": "AppointmentsController_getTodayAppointments_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Bugünkü randevular getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Bugünkü randevular",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/pending": {
+      "get": {
+        "operationId": "AppointmentsController_getPendingAppointments_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Bekleyen randevular getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Bekleyen randevular (onay için)",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}": {
+      "get": {
+        "operationId": "AppointmentsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu detayı getirildi" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu detayı",
+        "tags": ["appointments"]
+      },
+      "patch": {
+        "operationId": "AppointmentsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAppointmentDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Randevu başarıyla güncellendi" },
+          "404": { "description": "Randevu bulunamadı" },
+          "409": { "description": "Randevu çakışması" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu güncelle",
+        "tags": ["appointments"]
+      },
+      "delete": {
+        "operationId": "AppointmentsController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Randevu başarıyla silindi" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu sil (sadece admin)",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/status": {
+      "patch": {
+        "operationId": "AppointmentsController_updateStatus_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu durumu güncellendi" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu durumunu güncelle",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/approve": {
+      "patch": {
+        "operationId": "AppointmentsController_approveAppointment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu onaylandı" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu onayla",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/cancel": {
+      "patch": {
+        "operationId": "AppointmentsController_cancelAppointment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu iptal edildi" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu iptal et",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/complete": {
+      "patch": {
+        "operationId": "AppointmentsController_completeAppointment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Randevu tamamlandı" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu tamamla",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/availability/slots": {
+      "get": {
+        "operationId": "AppointmentsController_getAvailableSlots_v1",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "staffId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": { "200": { "description": "Zaman dilimleri getirildi" } },
+        "summary": "Mevcut zaman dilimleri",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/availability/capacity": {
+      "get": {
+        "operationId": "AppointmentsController_getStaffCapacity_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Kapasite bilgileri getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan kapasite bilgileri",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/availability/conflict-check": {
+      "get": {
+        "operationId": "AppointmentsController_checkConflict_v1",
+        "parameters": [
+          {
+            "name": "appointmentDate",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "duration",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "staffId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "excludeAppointmentId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Çakışma kontrolü tamamlandı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çakışma kontrolü",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/availability/assign-staff": {
+      "post": {
+        "operationId": "AppointmentsController_assignOptimalStaff_v1",
+        "parameters": [],
+        "responses": { "200": { "description": "Çalışan atandı" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Otomatik çalışan ataması",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/approve-advanced": {
+      "patch": {
+        "operationId": "AppointmentsController_approveAppointmentAdvanced_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": { "200": { "description": "Randevu onaylandı" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu onayla (gelişmiş)",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/reject": {
+      "patch": {
+        "operationId": "AppointmentsController_rejectAppointment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": { "200": { "description": "Randevu reddedildi" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu reddet",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/batch-approval": {
+      "post": {
+        "operationId": "AppointmentsController_batchApproval_v1",
+        "parameters": [],
+        "responses": { "200": { "description": "Toplu işlem tamamlandı" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Toplu onay/red işlemi",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/approval-history": {
+      "get": {
+        "operationId": "AppointmentsController_getApprovalHistory_v1",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "approverId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": { "200": { "description": "Onay geçmişi getirildi" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Onay geçmişi",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/pending-for-approval": {
+      "get": {
+        "operationId": "AppointmentsController_getPendingForApproval_v1",
+        "parameters": [
+          {
+            "name": "staffId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Bekleyen randevular getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Onay bekleyen randevular",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/approval-stats": {
+      "get": {
+        "operationId": "AppointmentsController_getApprovalStats_v1",
+        "parameters": [
+          {
+            "name": "startDate",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "endDate",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "200": { "description": "İstatistikler getirildi" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Onay istatistikleri",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/reschedule": {
+      "patch": {
+        "operationId": "AppointmentsController_rescheduleAppointment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Randevu yeniden planlandı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificationResultDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri" },
+          "404": { "description": "Randevu bulunamadı" },
+          "409": { "description": "Çakışma tespit edildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu yeniden planla",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/cancel-advanced": {
+      "patch": {
+        "operationId": "AppointmentsController_cancelAppointmentAdvanced_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CancelAppointmentDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Randevu iptal edildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificationResultDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz işlem" },
+          "404": { "description": "Randevu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu iptal et (gelişmiş)",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/{id}/reassign-staff": {
+      "patch": {
+        "operationId": "AppointmentsController_reassignStaff_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReassignStaffDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Çalışan yeniden atandı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModificationResultDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz çalışan" },
+          "404": { "description": "Randevu bulunamadı" },
+          "409": { "description": "Çalışan çakışması" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan yeniden ata",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/modification-history": {
+      "get": {
+        "operationId": "AppointmentsController_getModificationHistory_v1",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "modifierId",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Değişiklik geçmişi getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModificationHistoryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Değişiklik geçmişi",
+        "tags": ["appointments"]
+      }
+    },
+    "/api/v1/appointments/availability/time-slots": {
+      "get": {
+        "description": "Belirli bir tarih ve hizmet için müsait randevu saatlerini listeler",
+        "operationId": "AvailabilityController_getTimeSlots_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Sorgulanacak tarih (YYYY-MM-DD formatında)",
+            "schema": { "example": "2024-01-15", "type": "string" }
+          },
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "query",
+            "description": "Hizmet ID'si",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID'si (opsiyonel, belirtilmezse tüm çalışanlar)",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Müsait zaman dilimleri başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "startTime": {
+                        "type": "string",
+                        "example": "09:00",
+                        "description": "Başlangıç saati"
+                      },
+                      "endTime": {
+                        "type": "string",
+                        "example": "10:30",
+                        "description": "Bitiş saati"
+                      },
+                      "staffId": {
+                        "type": "number",
+                        "example": 1,
+                        "description": "Çalışan ID'si"
+                      },
+                      "staff": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "number", "example": 1 },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "firstName": {
+                                "type": "string",
+                                "example": "Ayşe"
+                              },
+                              "lastName": {
+                                "type": "string",
+                                "example": "Yılmaz"
+                              }
+                            }
+                          },
+                          "specialization": {
+                            "type": "string",
+                            "example": "Saç Kesimi"
+                          }
+                        }
+                      },
+                      "isAvailable": {
+                        "type": "boolean",
+                        "example": true,
+                        "description": "Müsait olup olmadığı"
+                      },
+                      "unavailableReason": {
+                        "type": "string",
+                        "example": "Çalışan müsait değil",
+                        "description": "Müsait değilse nedeni"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz parametreler" }
+        },
+        "summary": "Müsait zaman dilimlerini getirir",
+        "tags": ["availability"]
+      }
+    },
+    "/api/v1/appointments/availability/day": {
+      "get": {
+        "description": "Belirli bir günün genel müsaitlik durumunu ve tüm zaman dilimlerini getirir",
+        "operationId": "AvailabilityController_getDayAvailability_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Sorgulanacak tarih (YYYY-MM-DD formatında)",
+            "schema": { "example": "2024-01-15", "type": "string" }
+          },
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "query",
+            "description": "Hizmet ID'si",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID'si (opsiyonel, belirtilmezse tüm çalışanlar)",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Günlük müsaitlik bilgisi başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "example": "2024-01-15",
+                      "description": "Tarih"
+                    },
+                    "timeSlots": {
+                      "type": "array",
+                      "description": "Müsait zaman dilimleri"
+                    },
+                    "isWorkingDay": {
+                      "type": "boolean",
+                      "example": true,
+                      "description": "Çalışma günü olup olmadığı"
+                    },
+                    "nonWorkingReason": {
+                      "type": "string",
+                      "example": "Çalışma günü değil",
+                      "description": "Çalışma günü değilse nedeni"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Günlük müsaitlik bilgisini getirir",
+        "tags": ["availability"]
+      }
+    },
+    "/api/v1/appointments/availability/staff-capacity": {
+      "get": {
+        "description": "Belirli bir tarih için çalışan kapasitelerini ve kullanım oranlarını getirir",
+        "operationId": "AvailabilityController_getStaffCapacities_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Sorgulanacak tarih (YYYY-MM-DD)",
+            "schema": { "example": "2024-01-15", "type": "string" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID'si (opsiyonel)",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Çalışan kapasiteleri başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "staffId": {
+                        "type": "number",
+                        "example": 1,
+                        "description": "Çalışan ID'si"
+                      },
+                      "staff": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "number", "example": 1 },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "firstName": {
+                                "type": "string",
+                                "example": "Ayşe"
+                              },
+                              "lastName": {
+                                "type": "string",
+                                "example": "Yılmaz"
+                              }
+                            }
+                          },
+                          "specialization": {
+                            "type": "string",
+                            "example": "Saç Kesimi"
+                          },
+                          "isActive": { "type": "boolean", "example": true }
+                        }
+                      },
+                      "totalCapacity": {
+                        "type": "number",
+                        "example": 480,
+                        "description": "Toplam kapasite (dakika)"
+                      },
+                      "usedCapacity": {
+                        "type": "number",
+                        "example": 240,
+                        "description": "Kullanılan kapasite (dakika)"
+                      },
+                      "remainingCapacity": {
+                        "type": "number",
+                        "example": 240,
+                        "description": "Kalan kapasite (dakika)"
+                      },
+                      "utilizationRate": {
+                        "type": "number",
+                        "example": 0.5,
+                        "description": "Kapasite kullanım oranı (0-1)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Yetkisiz erişim" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Çalışan kapasitelerini getirir",
+        "tags": ["availability"]
+      }
+    },
+    "/api/v1/appointments/availability/clear-cache": {
+      "get": {
+        "description": "Müsaitlik hesaplamalarının cache'ini temizler. Sadece yöneticiler kullanabilir.",
+        "operationId": "AvailabilityController_clearCache_v1",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Temizlenecek tarih (opsiyonel)",
+            "schema": { "example": "2024-01-15", "type": "string" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Çalışan ID'si (opsiyonel)",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cache başarıyla temizlendi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Cache başarıyla temizlendi"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müsaitlik cache'ini temizler",
+        "tags": ["availability"]
+      }
+    },
+    "/api/v1/notifications/stats": {
+      "get": {
+        "operationId": "NotificationsController_getConnectionStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Connection statistics retrieved successfully"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get connection statistics",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "operationId": "NotificationsController_getUserPreferences_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Preferences retrieved successfully" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get user notification preferences",
+        "tags": ["notifications"]
+      },
+      "put": {
+        "operationId": "NotificationsController_updateUserPreferences_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Preferences updated successfully" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Update user notification preferences",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/unsubscribe/email": {
+      "post": {
+        "operationId": "NotificationsController_unsubscribeFromEmails_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Unsubscribed from email notifications" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Unsubscribe from email notifications",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/unsubscribe/sms": {
+      "post": {
+        "operationId": "NotificationsController_unsubscribeFromSms_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Unsubscribed from SMS notifications" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Unsubscribe from SMS notifications",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/announcement": {
+      "post": {
+        "operationId": "NotificationsController_sendSystemAnnouncement_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SystemAnnouncementDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Announcement sent successfully" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Send system announcement",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/test": {
+      "post": {
+        "operationId": "NotificationsController_sendTestNotification_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TestNotificationDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Test notification sent successfully" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Send test notification",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/reminder/{appointmentId}": {
+      "post": {
+        "operationId": "NotificationsController_sendAppointmentReminder_v1",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "201": { "description": "Reminder sent successfully" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Send appointment reminder",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/services/sms/status": {
+      "get": {
+        "operationId": "NotificationsController_getSmsServiceStatus_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "SMS service status retrieved" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get SMS service status",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/services/email/status": {
+      "get": {
+        "operationId": "NotificationsController_getEmailServiceStatus_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Email service status retrieved" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get email service status",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/test/sms": {
+      "post": {
+        "operationId": "NotificationsController_sendTestSms_v1",
+        "parameters": [],
+        "responses": { "201": { "description": "Test SMS sent successfully" } },
+        "security": [{ "bearer": [] }],
+        "summary": "Send test SMS",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/notifications/test/email": {
+      "post": {
+        "operationId": "NotificationsController_sendTestEmail_v1",
+        "parameters": [],
+        "responses": {
+          "201": { "description": "Test email sent successfully" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Send test email",
+        "tags": ["notifications"]
+      }
+    },
+    "/api/v1/customer-notes": {
+      "post": {
+        "description": "Çalışanlar müşteriler hakkında not oluşturabilir",
+        "operationId": "CustomerNotesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCustomerNoteDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Müşteri notu başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri gönderildi" },
+          "403": { "description": "Bu işlem için yetkiniz bulunmamıyor" },
+          "404": { "description": "Müşteri bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni müşteri notu oluştur",
+        "tags": ["customer-notes"]
+      },
+      "get": {
+        "description": "Müşteri notlarını filtreleme ve arama seçenekleri ile listeler",
+        "operationId": "CustomerNotesController_findAll_v1",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Belirli bir müşterinin notlarını filtrele",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "staffId",
+            "required": false,
+            "in": "query",
+            "description": "Belirli bir çalışanın notlarını filtrele",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Not içeriğinde arama yap",
+            "schema": { "example": "saç boyası", "type": "string" }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "description": "Başlangıç tarihi (ISO formatında)",
+            "schema": {
+              "example": "2024-01-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "description": "Bitiş tarihi (ISO formatında)",
+            "schema": {
+              "example": "2024-12-31T23:59:59.999Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Müşteri notları başarıyla listelendi" },
+          "403": { "description": "Bu işlem için yetkiniz bulunmamıyor" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müşteri notlarını listele",
+        "tags": ["customer-notes"]
+      }
+    },
+    "/api/v1/customer-notes/customer/{userId}/history": {
+      "get": {
+        "description": "Belirli bir müşterinin tüm not geçmişini kronolojik sırada getirir",
+        "operationId": "CustomerNotesController_getCustomerHistory_v1",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "Müşteri ID'si",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Müşteri not geçmişi başarıyla getirildi" },
+          "403": { "description": "Bu işlem için yetkiniz bulunmamıyor" },
+          "404": { "description": "Müşteri bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müşteri not geçmişini getir",
+        "tags": ["customer-notes"]
+      }
+    },
+    "/api/v1/customer-notes/{id}": {
+      "get": {
+        "description": "ID'si verilen müşteri notunu detayları ile getirir",
+        "operationId": "CustomerNotesController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Müşteri notu ID'si",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Müşteri notu başarıyla getirildi" },
+          "403": { "description": "Bu nota erişim yetkiniz bulunmamıyor" },
+          "404": { "description": "Müşteri notu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müşteri notunu getir",
+        "tags": ["customer-notes"]
+      },
+      "patch": {
+        "description": "Mevcut müşteri notunu günceller. Sadece notu yazan çalışan veya admin güncelleyebilir",
+        "operationId": "CustomerNotesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Müşteri notu ID'si",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCustomerNoteDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Müşteri notu başarıyla güncellendi" },
+          "400": { "description": "Geçersiz veri gönderildi" },
+          "403": { "description": "Bu notu güncelleme yetkiniz bulunmamıyor" },
+          "404": { "description": "Müşteri notu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müşteri notunu güncelle",
+        "tags": ["customer-notes"]
+      },
+      "delete": {
+        "description": "Mevcut müşteri notunu siler. Sadece notu yazan çalışan veya admin silebilir",
+        "operationId": "CustomerNotesController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Müşteri notu ID'si",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Müşteri notu başarıyla silindi" },
+          "403": { "description": "Bu notu silme yetkiniz bulunmamıyor" },
+          "404": { "description": "Müşteri notu bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Müşteri notunu sil",
+        "tags": ["customer-notes"]
+      }
+    },
+    "/api/v1/discounts": {
+      "post": {
+        "description": "Yeni bir indirim kampanyası oluşturur. Sadece admin kullanıcıları erişebilir.",
+        "operationId": "DiscountsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateDiscountDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "İndirim başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz veri - validasyon hatası" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetkisiz - sadece admin erişebilir" },
+          "409": { "description": "İndirim kodu zaten kullanılmaktadır" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni indirim oluştur",
+        "tags": ["discounts"]
+      },
+      "get": {
+        "description": "Tüm indirimleri sayfalama ile listeler. Admin ve staff kullanıcıları erişebilir.",
+        "operationId": "DiscountsController_findAll_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası (1'den başlar)",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": { "example": 10, "type": "number" }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Aktif duruma göre filtreleme",
+            "schema": { "example": true, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "İndirimler başarıyla listelendi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirimleri listele",
+        "tags": ["discounts"]
+      }
+    },
+    "/api/v1/discounts/active": {
+      "get": {
+        "description": "Şu anda geçerli olan aktif indirimleri listeler.",
+        "operationId": "DiscountsController_getActiveDiscounts_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Aktif indirimler başarıyla listelendi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Aktif indirimleri listele",
+        "tags": ["discounts"]
+      }
+    },
+    "/api/v1/discounts/validate": {
+      "post": {
+        "description": "İndirim kodunun geçerliliğini kontrol eder ve indirim tutarını hesaplar.",
+        "operationId": "DiscountsController_validateDiscount_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ValidateDiscountDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "İndirim kodu doğrulandı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountApplicationResultDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veri" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirim kodunu doğrula",
+        "tags": ["discounts"]
+      }
+    },
+    "/api/v1/discounts/{id}": {
+      "get": {
+        "description": "Belirtilen ID'ye sahip indirimin detaylarını getirir.",
+        "operationId": "DiscountsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "İndirim ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "İndirim detayları başarıyla getirildi" },
+          "404": { "description": "İndirim bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirim detayını getir",
+        "tags": ["discounts"]
+      },
+      "patch": {
+        "description": "Belirtilen ID'ye sahip indirimi günceller. Sadece admin kullanıcıları erişebilir.",
+        "operationId": "DiscountsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "İndirim ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateDiscountDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "İndirim başarıyla güncellendi" },
+          "400": { "description": "Geçersiz veri - validasyon hatası" },
+          "404": { "description": "İndirim bulunamadı" },
+          "409": { "description": "İndirim kodu zaten kullanılmaktadır" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirimi güncelle",
+        "tags": ["discounts"]
+      },
+      "delete": {
+        "description": "Belirtilen ID'ye sahip indirimi siler. Kullanımda olan indirimler silinemez.",
+        "operationId": "DiscountsController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "İndirim ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "İndirim başarıyla silindi" },
+          "400": { "description": "İndirim kullanımda olduğu için silinemez" },
+          "404": { "description": "İndirim bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirimi sil",
+        "tags": ["discounts"]
+      }
+    },
+    "/api/v1/discounts/{id}/statistics": {
+      "get": {
+        "description": "Belirtilen indirimin kullanım istatistiklerini getirir.",
+        "operationId": "DiscountsController_getStatistics_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "İndirim ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "İstatistikler başarıyla getirildi" },
+          "404": { "description": "İndirim bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "İndirim istatistiklerini getir",
+        "tags": ["discounts"]
+      }
+    },
+    "/api/v1/payments/calculate": {
+      "post": {
+        "description": "Seçilen hizmetler ve indirimler için toplam ödeme tutarını hesaplar",
+        "operationId": "PaymentsController_calculatePayment_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentCalculationDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ödeme hesaplaması başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentCalculationResponseDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veriler" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Ödeme tutarını hesaplar",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "description": "Tamamlanmış randevu için ödeme kaydı oluşturur",
+        "operationId": "PaymentsController_createPayment_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreatePaymentDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ödeme kaydı başarıyla oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veriler veya randevu durumu" },
+          "404": { "description": "Randevu bulunamadı" },
+          "409": { "description": "Bu randevu için zaten ödeme kaydı mevcut" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni ödeme kaydı oluşturur",
+        "tags": ["payments"]
+      },
+      "get": {
+        "description": "Sayfalama ve filtreleme ile tüm ödeme kayıtlarını getirir",
+        "operationId": "PaymentsController_findAllPayments_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": { "example": 10, "type": "number" }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Ödeme durumu filtresi",
+            "schema": {
+              "enum": ["PENDING", "COMPLETED", "FAILED", "REFUNDED"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Ödeme listesi başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Tüm ödemeleri getirir",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "description": "Belirtilen ID'ye sahip ödeme kaydının detaylarını getirir",
+        "operationId": "PaymentsController_findPaymentById_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Ödeme ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ödeme kaydı başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Ödeme kaydı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "ID'ye göre ödeme kaydını getirir",
+        "tags": ["payments"]
+      },
+      "put": {
+        "description": "Mevcut ödeme kaydını günceller (durum, işlem ID'si vb.)",
+        "operationId": "PaymentsController_updatePayment_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Ödeme ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdatePaymentDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ödeme kaydı başarıyla güncellendi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "Geçersiz veriler" },
+          "404": { "description": "Ödeme kaydı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Ödeme kaydını günceller",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments/appointment/{appointmentId}": {
+      "get": {
+        "description": "Belirtilen randevu için ödeme kaydını getirir",
+        "operationId": "PaymentsController_findPaymentByAppointmentId_v1",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "required": true,
+            "in": "path",
+            "description": "Randevu ID'si",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ödeme kaydı başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentResponseDto" }
+              }
+            }
+          },
+          "404": { "description": "Bu randevu için ödeme kaydı bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Randevu ID'sine göre ödeme kaydını getirir",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments/user/history": {
+      "get": {
+        "description": "Giriş yapmış kullanıcının ödeme geçmişini getirir",
+        "operationId": "PaymentsController_getUserPaymentHistory_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": { "example": 10, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Ödeme geçmişi başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kullanıcının ödeme geçmişini getirir",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments/user/{userId}/history": {
+      "get": {
+        "description": "Admin/staff için belirli kullanıcının ödeme geçmişini getirir",
+        "operationId": "PaymentsController_getSpecificUserPaymentHistory_v1",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "Kullanıcı ID'si",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": { "example": 10, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kullanıcı ödeme geçmişi başarıyla getirildi"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Belirli kullanıcının ödeme geçmişini getirir",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/payments/statistics/overview": {
+      "get": {
+        "description": "Admin için ödeme istatistikleri ve raporları getirir",
+        "operationId": "PaymentsController_getPaymentStatistics_v1",
+        "parameters": [
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "description": "Başlangıç tarihi (ISO format)",
+            "schema": { "example": "2024-01-01T00:00:00Z", "type": "string" }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "description": "Bitiş tarihi (ISO format)",
+            "schema": { "example": "2024-12-31T23:59:59Z", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Ödeme istatistikleri başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Ödeme istatistiklerini getirir",
+        "tags": ["payments"]
+      }
+    },
+    "/api/v1/gallery": {
+      "get": {
+        "description": "Filtreleme ve sayfalama ile galeri öğelerini listeler",
+        "operationId": "GalleryController_findAll_v1",
+        "parameters": [
+          {
+            "name": "mediaType",
+            "required": false,
+            "in": "query",
+            "description": "Medya türü filtresi",
+            "schema": { "type": "string", "enum": ["IMAGE", "VIDEO"] }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Aktif durum filtresi",
+            "schema": { "default": true, "type": "boolean" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "minimum": 1, "default": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına öğe sayısı",
+            "schema": { "minimum": 1, "default": 10, "type": "number" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Başlık araması",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Galeri öğeleri başarıyla listelendi" }
+        },
+        "summary": "Galeri öğelerini listele",
+        "tags": ["gallery"]
+      },
+      "post": {
+        "description": "Resim veya video dosyası yükleyerek yeni galeri öğesi oluşturur",
+        "operationId": "GalleryController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Galeri öğesi ve dosya bilgileri",
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/FileUploadDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Galeri öğesi başarıyla oluşturuldu" },
+          "400": { "description": "Geçersiz dosya türü veya boyutu" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetersiz yetki" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni galeri öğesi oluştur",
+        "tags": ["gallery"]
+      }
+    },
+    "/api/v1/gallery/type/{mediaType}": {
+      "get": {
+        "description": "Belirli medya türündeki (IMAGE/VIDEO) galeri öğelerini getirir",
+        "operationId": "GalleryController_findByMediaType_v1",
+        "parameters": [
+          {
+            "name": "mediaType",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Medya türüne göre galeri öğeleri getirildi" }
+        },
+        "summary": "Medya türüne göre galeri öğelerini getir",
+        "tags": ["gallery"]
+      }
+    },
+    "/api/v1/gallery/{id}": {
+      "get": {
+        "description": "ID ile belirli bir galeri öğesini getirir",
+        "operationId": "GalleryController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Galeri öğesi başarıyla getirildi" },
+          "404": { "description": "Galeri öğesi bulunamadı" }
+        },
+        "summary": "Galeri öğesini getir",
+        "tags": ["gallery"]
+      },
+      "patch": {
+        "description": "Mevcut galeri öğesini günceller, isteğe bağlı olarak yeni dosya yükler",
+        "operationId": "GalleryController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/UpdateGalleryDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Galeri öğesi başarıyla güncellendi" },
+          "400": { "description": "Geçersiz dosya türü veya boyutu" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetersiz yetki" },
+          "404": { "description": "Galeri öğesi bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Galeri öğesini güncelle",
+        "tags": ["gallery"]
+      },
+      "delete": {
+        "description": "Galeri öğesini ve ilişkili dosyayı siler",
+        "operationId": "GalleryController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Galeri öğesi başarıyla silindi" },
+          "401": { "description": "Yetkisiz erişim" },
+          "403": { "description": "Yetersiz yetki (sadece admin)" },
+          "404": { "description": "Galeri öğesi bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Galeri öğesini sil",
+        "tags": ["gallery"]
+      }
+    },
+    "/api/v1/reviews": {
+      "post": {
+        "description": "Tamamlanmış randevu için müşteri değerlendirmesi oluşturur",
+        "operationId": "ReviewsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateReviewDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Değerlendirme başarıyla oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewEntity" }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz veri veya randevu henüz tamamlanmamış"
+          },
+          "403": { "description": "Bu randevu size ait değil" },
+          "404": { "description": "Randevu bulunamadı" },
+          "409": {
+            "description": "Bu randevu için zaten değerlendirme yapılmış"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Yeni değerlendirme oluştur",
+        "tags": ["reviews"]
+      },
+      "get": {
+        "description": "Admin ve staff için tüm değerlendirmeleri listeler (filtreleme ve sayfalama ile)",
+        "operationId": "ReviewsController_findAll_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Review durumu filtresi",
+            "schema": {
+              "example": "APPROVED",
+              "type": "string",
+              "enum": ["PENDING", "APPROVED", "REJECTED"]
+            }
+          },
+          {
+            "name": "minRating",
+            "required": false,
+            "in": "query",
+            "description": "Minimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 4,
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxRating",
+            "required": false,
+            "in": "query",
+            "description": "Maksimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Kullanıcı ID filtresi",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Değerlendirmeler başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Tüm değerlendirmeleri listele",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/reviews/approved": {
+      "get": {
+        "description": "Herkese açık - onaylanmış müşteri değerlendirmelerini listeler",
+        "operationId": "ReviewsController_findApproved_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Review durumu filtresi",
+            "schema": {
+              "example": "APPROVED",
+              "type": "string",
+              "enum": ["PENDING", "APPROVED", "REJECTED"]
+            }
+          },
+          {
+            "name": "minRating",
+            "required": false,
+            "in": "query",
+            "description": "Minimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 4,
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxRating",
+            "required": false,
+            "in": "query",
+            "description": "Maksimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Kullanıcı ID filtresi",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Onaylanmış değerlendirmeler başarıyla getirildi"
+          }
+        },
+        "summary": "Onaylanmış değerlendirmeleri listele",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/reviews/statistics": {
+      "get": {
+        "description": "Genel değerlendirme istatistiklerini getirir (ortalama puan, dağılım vb.)",
+        "operationId": "ReviewsController_getStatistics_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "İstatistikler başarıyla getirildi" }
+        },
+        "summary": "Değerlendirme istatistikleri",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/reviews/my-reviews": {
+      "get": {
+        "description": "Giriş yapmış kullanıcının kendi değerlendirmelerini listeler",
+        "operationId": "ReviewsController_findMyReviews_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa başına kayıt sayısı",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Review durumu filtresi",
+            "schema": {
+              "example": "APPROVED",
+              "type": "string",
+              "enum": ["PENDING", "APPROVED", "REJECTED"]
+            }
+          },
+          {
+            "name": "minRating",
+            "required": false,
+            "in": "query",
+            "description": "Minimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 4,
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxRating",
+            "required": false,
+            "in": "query",
+            "description": "Maksimum puan filtresi",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Kullanıcı ID filtresi",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kullanıcının değerlendirmeleri başarıyla getirildi"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Kendi değerlendirmelerimi listele",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/reviews/{id}": {
+      "get": {
+        "description": "Belirli bir değerlendirmenin detaylarını getirir",
+        "operationId": "ReviewsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Değerlendirme detayı başarıyla getirildi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewEntity" }
+              }
+            }
+          },
+          "404": { "description": "Değerlendirme bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Değerlendirme detayı",
+        "tags": ["reviews"]
+      },
+      "patch": {
+        "description": "Kullanıcı kendi değerlendirmesini güncelleyebilir (henüz onaylanmamışsa)",
+        "operationId": "ReviewsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateReviewDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Değerlendirme başarıyla güncellendi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewEntity" }
+              }
+            }
+          },
+          "400": { "description": "Onaylanmış değerlendirmeler güncellenemez" },
+          "403": {
+            "description": "Bu değerlendirmeyi güncelleme yetkiniz yok"
+          },
+          "404": { "description": "Değerlendirme bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Değerlendirmeyi güncelle",
+        "tags": ["reviews"]
+      },
+      "delete": {
+        "description": "Kullanıcı kendi değerlendirmesini silebilir",
+        "operationId": "ReviewsController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Değerlendirme başarıyla silindi" },
+          "403": { "description": "Bu değerlendirmeyi silme yetkiniz yok" },
+          "404": { "description": "Değerlendirme bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Değerlendirmeyi sil",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/reviews/{id}/moderate": {
+      "patch": {
+        "description": "Admin ve staff değerlendirmeleri onaylayabilir veya reddedebilir",
+        "operationId": "ReviewsController_moderate_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ModerateReviewDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Değerlendirme başarıyla modere edildi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewEntity" }
+              }
+            }
+          },
+          "404": { "description": "Değerlendirme bulunamadı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Değerlendirme moderasyonu",
+        "tags": ["reviews"]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "description": "Ana sistem sağlık durumu ve temel bileşen kontrolü",
+        "operationId": "HealthController_getHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sistem sağlıklı durumda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "uptime": { "type": "number", "example": 3600 },
+                    "version": { "type": "string", "example": "1.0.0" },
+                    "services": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": { "type": "string", "example": "up" },
+                            "responseTime": { "type": "number", "example": 25 }
+                          }
+                        },
+                        "cache": {
+                          "type": "object",
+                          "properties": {
+                            "status": { "type": "string", "example": "up" },
+                            "responseTime": { "type": "number", "example": 15 }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sistem sağlıksız durumda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "error" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "services": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": { "type": "string", "example": "down" },
+                            "error": {
+                              "type": "string",
+                              "example": "Connection failed"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sistem sağlık kontrolü",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/terminus": {
+      "get": {
+        "description": "Terminus tabanlı gelişmiş sistem sağlık kontrolü",
+        "operationId": "HealthController_getTerminusHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "info": {
+                      "type": "object",
+                      "example": { "database": { "status": "up" } },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {},
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": { "database": { "status": "up" } },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "error" },
+                    "info": {
+                      "type": "object",
+                      "example": { "database": { "status": "up" } },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect"
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": { "status": "up" },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect"
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": { "status": { "type": "string" } },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terminus sağlık kontrolü",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/legacy": {
+      "get": {
+        "description": "Basit sistem sağlık durumu kontrolü",
+        "operationId": "HealthController_getLegacyHealth_v1",
+        "parameters": [],
+        "responses": { "200": { "description": "Sistem sağlık durumu" } },
+        "summary": "Genel sistem sağlık kontrolü (legacy)",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/detailed": {
+      "get": {
+        "description": "Tüm sistem bileşenlerinin detaylı sağlık durumu",
+        "operationId": "HealthController_getDetailedHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Detaylı sistem sağlık durumu" }
+        },
+        "summary": "Detaylı sistem sağlık kontrolü",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/performance": {
+      "get": {
+        "description": "Sistem performance istatistiklerini getirir",
+        "operationId": "HealthController_getPerformanceMetrics_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Performance metrikleri başarıyla getirildi" }
+        },
+        "summary": "Performance metrikleri",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/cache": {
+      "get": {
+        "description": "Cache hit rate ve performans istatistikleri",
+        "operationId": "HealthController_getCacheMetrics_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Cache metrikleri başarıyla getirildi" }
+        },
+        "summary": "Cache performans metrikleri",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/database": {
+      "get": {
+        "description": "Veritabanı bağlantı ve performans istatistikleri",
+        "operationId": "HealthController_getDatabaseMetrics_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Veritabanı metrikleri başarıyla getirildi" }
+        },
+        "summary": "Veritabanı performans metrikleri",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/slow-queries": {
+      "get": {
+        "description": "Performans sorunlarına neden olan yavaş veritabanı sorgularını listeler",
+        "operationId": "HealthController_getSlowQueries_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Yavaş sorgular başarıyla getirildi" }
+        },
+        "summary": "Yavaş sorguları listele",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/prisma-metrics": {
+      "get": {
+        "description": "Prisma ORM performans ve bağlantı havuzu metrikleri",
+        "operationId": "HealthController_getPrismaMetrics_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Prisma metrikleri başarıyla getirildi" }
+        },
+        "summary": "Prisma performans metrikleri",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/system-resources": {
+      "get": {
+        "description": "CPU, bellek ve disk kullanım istatistikleri",
+        "operationId": "HealthController_getSystemResources_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Sistem kaynakları başarıyla getirildi" }
+        },
+        "summary": "Sistem kaynak kullanımı",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/benchmark": {
+      "post": {
+        "description": "Sistem performance benchmark testini çalıştırır",
+        "operationId": "HealthController_runBenchmark_v1",
+        "parameters": [
+          {
+            "name": "iterations",
+            "required": false,
+            "in": "query",
+            "description": "İterasyon sayısı",
+            "schema": { "example": 100, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Benchmark başarıyla çalıştırıldı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Performance benchmark çalıştır",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/benchmark/quick": {
+      "post": {
+        "description": "Kısa süreli performans benchmark testi çalıştırır",
+        "operationId": "HealthController_runQuickBenchmark_v1",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "Hızlı benchmark başarıyla çalıştırıldı" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hızlı performans testi",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/benchmark/latest": {
+      "get": {
+        "description": "En son çalıştırılan benchmark test sonuçlarını getirir",
+        "operationId": "HealthController_getLatestBenchmark_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Son benchmark sonuçları başarıyla getirildi"
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Son benchmark sonuçları",
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/health/benchmark/history": {
+      "get": {
+        "description": "Geçmiş benchmark test sonuçlarını listeler",
+        "operationId": "HealthController_getBenchmarkHistory_v1",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sonuç sayısı limiti",
+            "schema": { "example": 10, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Benchmark geçmişi başarıyla getirildi" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Benchmark geçmişi",
+        "tags": ["health"]
+      }
+    }
+  },
+  "info": {
+    "title": "Beauty Salon Management API",
+    "description": "Güzellik salonu yönetim sistemi için RESTful API dokümantasyonu\n      \n## Güvenlik Özellikleri\n\n- **JWT Authentication**: Bearer token ile kimlik doğrulama\n- **CSRF Protection**: Cross-site request forgery koruması\n- **Rate Limiting**: İstek hızı sınırlaması\n- **CORS**: Cross-origin resource sharing koruması\n- **Security Headers**: Helmet ile güvenlik başlıkları\n\n## API Versioning\n\nAPI versiyonlama URI tabanlıdır:\n- **v1**: `/api/v1/endpoint` (mevcut stabil versiyon)\n- **v2**: `/api/v2/endpoint` (gelecek sürümler için rezerve)\n\nVarsayılan versiyon v1'dir. Versiyon belirtilmezse otomatik olarak v1 kullanılır.\n\n## Rate Limits\n\nAPI'de üç seviyeli rate limiting uygulanmaktadır:\n\n- **Kısa dönem**: 1 saniyede maksimum 3 istek\n- **Orta dönem**: 10 saniyede maksimum 20 istek  \n- **Uzun dönem**: 1 dakikada maksimum 100 istek\n\nRate limit aşıldığında HTTP 429 (Too Many Requests) hatası döner.\n\n## Error Handling\n\nTüm endpoint'ler standart HTTP status kodları kullanır:\n\n- **200**: Başarılı işlem\n- **201**: Kaynak oluşturuldu\n- **400**: Geçersiz istek\n- **401**: Kimlik doğrulama gerekli\n- **403**: Yetkisiz erişim\n- **404**: Kaynak bulunamadı\n- **409**: Çakışma (duplicate data)\n- **429**: Rate limit aşıldı\n- **500**: Sunucu hatası",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    { "name": "App", "description": "Ana uygulama endpoint'leri" },
+    { "name": "auth", "description": "Kimlik doğrulama işlemleri" },
+    { "name": "users", "description": "Kullanıcı yönetimi" },
+    { "name": "staff", "description": "Personel yönetimi" },
+    { "name": "appointments", "description": "Randevu yönetimi" },
+    { "name": "availability", "description": "Müsaitlik sorgulama" },
+    { "name": "services", "description": "Hizmet yönetimi" },
+    { "name": "service-categories", "description": "Hizmet kategori yönetimi" },
+    { "name": "working-hours", "description": "Çalışma saatleri yönetimi" },
+    { "name": "payments", "description": "Ödeme işlemleri" },
+    { "name": "discounts", "description": "İndirim yönetimi" },
+    { "name": "customer-notes", "description": "Müşteri notları" },
+    { "name": "gallery", "description": "Galeri yönetimi" },
+    { "name": "reviews", "description": "Değerlendirme sistemi" },
+    { "name": "notifications", "description": "Bildirim sistemi" },
+    { "name": "health", "description": "Sistem sağlık kontrolü" }
+  ],
+  "servers": [
+    { "url": "http://localhost:3001", "description": "Development server" },
+    { "url": "https://api.beautysalon.com", "description": "Production server" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "JWT",
+        "description": "JWT token ile kimlik doğrulama",
+        "in": "header"
+      },
+      "CSRF-token": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-csrf-token",
+        "description": "CSRF koruması için gerekli token"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Kullanıcının email adresi",
+            "example": "admin@beautysalon.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Kullanıcının şifresi",
+            "example": "securePassword123",
+            "minLength": 6
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Kullanıcının email adresi",
+            "example": "customer@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Kullanıcının şifresi",
+            "example": "SecurePass123",
+            "minLength": 8
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Kullanıcının adı",
+            "example": "Ayşe",
+            "minLength": 2
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Kullanıcının soyadı",
+            "example": "Yılmaz",
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "description": "Kullanıcının telefon numarası",
+            "example": "5551234567"
+          },
+          "role": {
+            "type": "string",
+            "description": "Kullanıcının rolü (opsiyonel, varsayılan: CUSTOMER)",
+            "enum": ["ADMIN", "STAFF", "CUSTOMER"],
+            "example": "CUSTOMER"
+          }
+        },
+        "required": ["email", "password", "firstName", "lastName", "phone"]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Kullanıcının email adresi",
+            "example": "staff@beautysalon.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Kullanıcının şifresi",
+            "example": "securePassword123",
+            "minLength": 6
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Kullanıcının adı",
+            "example": "Mehmet",
+            "minLength": 2
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Kullanıcının soyadı",
+            "example": "Demir",
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "description": "Kullanıcının telefon numarası (opsiyonel)",
+            "example": "+90 555 987 65 43"
+          },
+          "role": {
+            "type": "string",
+            "description": "Kullanıcının rolü (opsiyonel, varsayılan: CUSTOMER)",
+            "enum": ["ADMIN", "STAFF", "CUSTOMER"],
+            "example": "STAFF"
+          }
+        },
+        "required": ["email", "password", "firstName", "lastName"]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Kullanıcının email adresi",
+            "example": "staff@beautysalon.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Kullanıcının şifresi",
+            "example": "securePassword123",
+            "minLength": 6
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Kullanıcının adı",
+            "example": "Mehmet",
+            "minLength": 2
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Kullanıcının soyadı",
+            "example": "Demir",
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "description": "Kullanıcının telefon numarası (opsiyonel)",
+            "example": "+90 555 987 65 43"
+          },
+          "role": {
+            "type": "string",
+            "description": "Kullanıcının rolü (sadece admin değiştirebilir)",
+            "enum": ["ADMIN", "STAFF", "CUSTOMER"],
+            "example": "STAFF"
+          }
+        }
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "description": "Kullanıcı ID",
+            "example": 1
+          },
+          "specialization": {
+            "type": "string",
+            "description": "Uzmanlık alanı",
+            "example": "Saç Kesimi ve Boyama"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktiflik durumu",
+            "example": true,
+            "default": true
+          }
+        },
+        "required": ["userId"]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "description": "Kullanıcı ID",
+            "example": 1
+          },
+          "specialization": {
+            "type": "string",
+            "description": "Uzmanlık alanı",
+            "example": "Saç Kesimi ve Boyama"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktiflik durumu",
+            "example": true,
+            "default": true
+          }
+        }
+      },
+      "BlockAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Başlangıç tarihi ve saati",
+            "example": "2024-01-01T09:00:00Z"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Bitiş tarihi ve saati",
+            "example": "2024-01-01T17:00:00Z"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Bloke etme sebebi (opsiyonel)",
+            "example": "Tatil"
+          }
+        },
+        "required": ["startDate", "endDate"]
+      },
+      "WorkingHoursDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "string",
+            "description": "Haftanın günü",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "example": "MONDAY"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "Başlangıç saati (HH:mm formatında)",
+            "example": "09:00"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Bitiş saati (HH:mm formatında)",
+            "example": "17:00"
+          }
+        },
+        "required": ["dayOfWeek", "startTime", "endTime"]
+      },
+      "CreateWorkingHoursDto": {
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "number",
+            "description": "Çalışan ID - null ise genel salon saatleri",
+            "example": 1
+          },
+          "dayOfWeek": {
+            "type": "string",
+            "description": "Haftanın günü - normal çalışma günleri için",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "example": "MONDAY"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "Başlangıç saati (HH:mm formatında)",
+            "example": "09:00"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Bitiş saati (HH:mm formatında)",
+            "example": "18:00"
+          },
+          "specificDate": {
+            "type": "string",
+            "description": "Özel gün tarihi - özel günler için",
+            "example": "2024-12-31"
+          },
+          "isSpecialDay": {
+            "type": "boolean",
+            "description": "Özel gün olup olmadığı",
+            "example": false,
+            "default": false
+          }
+        },
+        "required": ["startTime", "endTime"]
+      },
+      "UpdateWorkingHoursDto": { "type": "object", "properties": {} },
+      "CreateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Hizmet adı",
+            "example": "Saç Kesimi"
+          },
+          "description": {
+            "type": "string",
+            "description": "Hizmet açıklaması",
+            "example": "Profesyonel saç kesimi ve şekillendirme"
+          },
+          "price": {
+            "type": "number",
+            "description": "Hizmet fiyatı (TL)",
+            "example": 150
+          },
+          "duration": {
+            "type": "number",
+            "description": "Hizmet süresi (dakika)",
+            "example": 60
+          },
+          "categoryId": {
+            "type": "number",
+            "description": "Hizmet kategorisi ID",
+            "example": 1
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Hizmetin aktif olup olmadığı",
+            "example": true,
+            "default": true
+          }
+        },
+        "required": ["name", "price", "duration"]
+      },
+      "UpdateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Hizmet adı",
+            "example": "Saç Kesimi"
+          },
+          "description": {
+            "type": "string",
+            "description": "Hizmet açıklaması",
+            "example": "Profesyonel saç kesimi ve şekillendirme"
+          },
+          "price": {
+            "type": "number",
+            "description": "Hizmet fiyatı (TL)",
+            "example": 150
+          },
+          "duration": {
+            "type": "number",
+            "description": "Hizmet süresi (dakika)",
+            "example": 60
+          },
+          "categoryId": {
+            "type": "number",
+            "description": "Hizmet kategorisi ID",
+            "example": 1
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Hizmetin aktif olup olmadığı",
+            "example": true,
+            "default": true
+          }
+        }
+      },
+      "CreateServiceCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kategori adı",
+            "example": "Saç Bakımı",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "Kategori açıklaması",
+            "example": "Saç kesimi, boyama ve bakım hizmetleri",
+            "maxLength": 500
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Kategorinin aktif olup olmadığı",
+            "example": true,
+            "default": true
+          }
+        },
+        "required": ["name"]
+      },
+      "UpdateServiceCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kategori adı",
+            "example": "Saç Bakımı",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "Kategori açıklaması",
+            "example": "Saç kesimi, boyama ve bakım hizmetleri",
+            "maxLength": 500
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Kategorinin aktif olup olmadığı",
+            "example": true,
+            "default": true
+          }
+        }
+      },
+      "CreateAppointmentDto": { "type": "object", "properties": {} },
+      "UpdateAppointmentDto": { "type": "object", "properties": {} },
+      "RescheduleAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "newDate": {
+            "type": "string",
+            "description": "Yeni randevu tarihi ve saati (ISO string)",
+            "example": "2024-12-25T14:30:00.000Z"
+          },
+          "newStaffId": {
+            "type": "number",
+            "description": "Yeni çalışan ID'si (opsiyonel)",
+            "example": 2
+          },
+          "reason": {
+            "type": "string",
+            "description": "Değişiklik nedeni",
+            "example": "Müşteri talebi üzerine"
+          },
+          "notifyCustomer": {
+            "type": "boolean",
+            "description": "Müşteriye bildirim gönderilsin mi?",
+            "example": true,
+            "default": true
+          },
+          "modifierId": {
+            "type": "number",
+            "description": "Değişikliği yapan kişinin ID'si",
+            "example": 1
+          }
+        },
+        "required": ["newDate"]
+      },
+      "ModificationResultDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "İşlem başarılı mı?",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "İşlem sonucu mesajı",
+            "example": "Randevu başarıyla yeniden planlandı"
+          },
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID'si",
+            "example": 1
+          },
+          "changes": {
+            "type": "object",
+            "description": "Yapılan değişiklikler",
+            "example": {
+              "appointmentDate": {
+                "from": "2024-12-25T14:30:00.000Z",
+                "to": "2024-12-26T15:00:00.000Z"
+              }
+            }
+          },
+          "notificationSent": {
+            "type": "boolean",
+            "description": "Bildirim gönderildi mi?",
+            "example": true
+          }
+        },
+        "required": ["success", "message", "appointmentId"]
+      },
+      "CancelAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "İptal nedeni",
+            "example": "Müşteri talebi"
+          },
+          "refundAmount": {
+            "type": "number",
+            "description": "İade tutarı (varsa)",
+            "example": 150
+          },
+          "notifyCustomer": {
+            "type": "boolean",
+            "description": "Müşteriye bildirim gönderilsin mi?",
+            "example": true,
+            "default": true
+          },
+          "modifierId": {
+            "type": "number",
+            "description": "İptal eden kişinin ID'si",
+            "example": 1
+          }
+        }
+      },
+      "ReassignStaffDto": {
+        "type": "object",
+        "properties": {
+          "newStaffId": {
+            "type": "number",
+            "description": "Yeni çalışan ID'si",
+            "example": 3
+          },
+          "reason": {
+            "type": "string",
+            "description": "Değişiklik nedeni",
+            "example": "Çalışan müsaitlik durumu"
+          },
+          "notifyCustomer": {
+            "type": "boolean",
+            "description": "Müşteriye bildirim gönderilsin mi?",
+            "example": true,
+            "default": true
+          },
+          "modifierId": {
+            "type": "number",
+            "description": "Atamayı yapan kişinin ID'si",
+            "example": 1
+          }
+        },
+        "required": ["newStaffId"]
+      },
+      "ModificationHistoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Geçmiş kaydı ID'si",
+            "example": 1
+          },
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID'si",
+            "example": 1
+          },
+          "fieldName": {
+            "type": "string",
+            "description": "Değişen alan adı",
+            "example": "appointmentDate"
+          },
+          "oldValue": {
+            "type": "string",
+            "description": "Eski değer",
+            "example": "2024-12-25T14:30:00.000Z"
+          },
+          "newValue": {
+            "type": "string",
+            "description": "Yeni değer",
+            "example": "2024-12-26T15:00:00.000Z"
+          },
+          "modifiedBy": {
+            "type": "number",
+            "description": "Değiştiren kişinin ID'si",
+            "example": 1
+          },
+          "modifierName": {
+            "type": "string",
+            "description": "Değiştiren kişinin adı",
+            "example": "Ahmet Yılmaz"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Değişiklik nedeni",
+            "example": "Müşteri talebi üzerine"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Değişiklik tarihi",
+            "example": "2024-12-25T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "appointmentId",
+          "fieldName",
+          "oldValue",
+          "newValue",
+          "modifiedBy",
+          "modifierName",
+          "createdAt"
+        ]
+      },
+      "SystemAnnouncementDto": { "type": "object", "properties": {} },
+      "TestNotificationDto": { "type": "object", "properties": {} },
+      "CreateCustomerNoteDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "description": "Not hakkında olan müşterinin ID'si",
+            "example": 1,
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "description": "Müşteri hakkında yazılan not",
+            "example": "Müşteri saç boyası konusunda hassas, doğal ürünler tercih ediyor.",
+            "maxLength": 1000
+          }
+        },
+        "required": ["userId", "note"]
+      },
+      "UpdateCustomerNoteDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "description": "Not hakkında olan müşterinin ID'si",
+            "example": 1,
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "description": "Müşteri hakkında yazılan not",
+            "example": "Müşteri saç boyası konusunda hassas, doğal ürünler tercih ediyor.",
+            "maxLength": 1000
+          }
+        }
+      },
+      "i": { "type": "object", "properties": {} },
+      "CreateDiscountDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "İndirim kampanyasının adı",
+            "example": "Yeni Müşteri İndirimi",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "code": {
+            "type": "string",
+            "description": "İndirim kodu (opsiyonel, benzersiz)",
+            "example": "YENIMUST20",
+            "minLength": 3,
+            "maxLength": 20
+          },
+          "percentage": {
+            "description": "Yüzde indirim oranı (0-100 arası)",
+            "example": 20.5,
+            "minimum": 0,
+            "maximum": 100,
+            "allOf": [{ "$ref": "#/components/schemas/i" }]
+          },
+          "fixedAmount": {
+            "description": "Sabit indirim tutarı (TL)",
+            "example": 50,
+            "minimum": 0,
+            "allOf": [{ "$ref": "#/components/schemas/i" }]
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "İndirim geçerlilik başlangıç tarihi",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "validTo": {
+            "type": "string",
+            "description": "İndirim geçerlilik bitiş tarihi",
+            "example": "2024-12-31T23:59:59.000Z"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "İndirim aktif durumu",
+            "example": true,
+            "default": true
+          }
+        },
+        "required": ["name", "validFrom", "validTo"]
+      },
+      "ValidateDiscountDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Doğrulanacak indirim kodu",
+            "example": "YENIMUST20"
+          },
+          "totalAmount": {
+            "description": "İndirim uygulanacak toplam tutar",
+            "example": 100,
+            "allOf": [{ "$ref": "#/components/schemas/i" }]
+          }
+        },
+        "required": ["code"]
+      },
+      "DiscountApplicationResultDto": {
+        "type": "object",
+        "properties": {
+          "isValid": {
+            "type": "boolean",
+            "description": "İndirim geçerli mi?",
+            "example": true
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "İndirim tutarı",
+            "example": 20
+          },
+          "finalAmount": {
+            "type": "number",
+            "description": "İndirimli toplam tutar",
+            "example": 80
+          },
+          "discount": {
+            "type": "object",
+            "description": "İndirim detayları (geçerli ise)"
+          },
+          "message": {
+            "type": "string",
+            "description": "Hata mesajı (geçersiz ise)",
+            "example": "İndirim kodu geçersiz veya süresi dolmuş"
+          }
+        },
+        "required": ["isValid", "discountAmount", "finalAmount"]
+      },
+      "UpdateDiscountDto": { "type": "object", "properties": {} },
+      "ServiceInfoDto": {
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "number",
+            "description": "Hizmet ID'si",
+            "example": 1
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Hizmet adedi",
+            "example": 1,
+            "default": 1
+          }
+        },
+        "required": ["serviceId", "quantity"]
+      },
+      "PaymentCalculationDto": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "description": "Hizmet listesi",
+            "example": [
+              { "serviceId": 1, "quantity": 1 },
+              { "serviceId": 2, "quantity": 2 }
+            ],
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServiceInfoDto" }
+          },
+          "discountCode": {
+            "type": "string",
+            "description": "İndirim kodu",
+            "example": "SUMMER2024"
+          },
+          "discountId": {
+            "type": "number",
+            "description": "İndirim ID'si",
+            "example": 1
+          }
+        },
+        "required": ["services"]
+      },
+      "PaymentCalculationResponseDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number",
+            "description": "Hizmetler toplam tutarı",
+            "example": 200
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "İndirim tutarı",
+            "example": 20
+          },
+          "total": {
+            "type": "number",
+            "description": "Net tutar (ödenecek tutar)",
+            "example": 180
+          },
+          "services": {
+            "description": "Hesaplamaya dahil edilen hizmetler",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "appliedDiscount": {
+            "type": "object",
+            "description": "Uygulanan indirim bilgileri"
+          }
+        },
+        "required": ["subtotal", "discountAmount", "total", "services"]
+      },
+      "CreatePaymentDto": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID'si",
+            "example": 1
+          },
+          "amount": {
+            "type": "number",
+            "description": "Ödeme tutarı (ondalık sayı)",
+            "example": 150.5
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "İndirim tutarı (ondalık sayı)",
+            "example": 15
+          },
+          "paymentMethod": {
+            "type": "string",
+            "description": "Ödeme yöntemi",
+            "enum": ["CASH", "CARD", "BANK_TRANSFER"],
+            "example": "CARD"
+          },
+          "discountId": {
+            "type": "number",
+            "description": "İndirim ID'si (varsa)",
+            "example": 1
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "İşlem ID'si (banka/kart işlemi için)",
+            "example": "TXN123456789"
+          }
+        },
+        "required": ["appointmentId", "amount", "paymentMethod"]
+      },
+      "PaymentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Ödeme ID'si",
+            "example": 1
+          },
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID'si",
+            "example": 1
+          },
+          "amount": {
+            "type": "number",
+            "description": "Ödeme tutarı",
+            "example": 150.5
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "İndirim tutarı",
+            "example": 15
+          },
+          "netAmount": {
+            "type": "number",
+            "description": "Net tutar (indirim düşülmüş)",
+            "example": 135.5
+          },
+          "paymentMethod": {
+            "type": "string",
+            "description": "Ödeme yöntemi",
+            "enum": ["CASH", "CARD", "BANK_TRANSFER"],
+            "example": "CARD"
+          },
+          "status": {
+            "type": "string",
+            "description": "Ödeme durumu",
+            "enum": ["PENDING", "COMPLETED", "FAILED", "REFUNDED"],
+            "example": "COMPLETED"
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "İşlem ID'si",
+            "example": "TXN123456789"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Oluşturulma tarihi",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Güncellenme tarihi",
+            "example": "2024-01-15T10:35:00Z"
+          },
+          "appointment": {
+            "type": "object",
+            "description": "Randevu bilgileri"
+          },
+          "discount": { "type": "object", "description": "İndirim bilgileri" }
+        },
+        "required": [
+          "id",
+          "appointmentId",
+          "amount",
+          "netAmount",
+          "paymentMethod",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdatePaymentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Ödeme durumu",
+            "enum": ["PENDING", "COMPLETED", "FAILED", "REFUNDED"],
+            "example": "COMPLETED"
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "İşlem ID'si (banka/kart işlemi için)",
+            "example": "TXN123456789"
+          }
+        }
+      },
+      "FileUploadDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Yüklenecek medya dosyası (resim veya video)"
+          }
+        },
+        "required": ["file"]
+      },
+      "UpdateGalleryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Medya başlığı",
+            "example": "Saç Kesimi Örneği"
+          },
+          "description": {
+            "type": "string",
+            "description": "Medya açıklaması",
+            "example": "Modern bob kesim örneği"
+          },
+          "mediaType": {
+            "type": "string",
+            "description": "Medya türü",
+            "enum": ["IMAGE", "VIDEO"],
+            "example": "IMAGE"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Medya aktif durumu",
+            "default": true
+          }
+        }
+      },
+      "CreateReviewDto": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID - değerlendirme yapılacak randevu",
+            "example": 1
+          },
+          "rating": {
+            "type": "number",
+            "description": "Puan - 1 ile 5 arasında değer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "description": "Yorum metni - opsiyonel",
+            "example": "Harika bir hizmet aldım, çok memnun kaldım!"
+          }
+        },
+        "required": ["appointmentId", "rating"]
+      },
+      "ReviewEntity": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "number", "description": "Review ID", "example": 1 },
+          "userId": {
+            "type": "number",
+            "description": "Kullanıcı ID",
+            "example": 1
+          },
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID",
+            "example": 1
+          },
+          "rating": {
+            "type": "number",
+            "description": "Puan (1-5)",
+            "example": 5
+          },
+          "comment": {
+            "type": "object",
+            "description": "Yorum metni",
+            "example": "Harika bir hizmet!",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Review durumu",
+            "enum": ["PENDING", "APPROVED", "REJECTED"],
+            "example": "APPROVED"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Oluşturulma tarihi",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Güncellenme tarihi",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "maskedUserName": {
+            "type": "string",
+            "description": "Maskelenmiş kullanıcı adı (gizlilik için)",
+            "example": "A*** K***"
+          },
+          "service": {
+            "type": "object",
+            "description": "Hizmet bilgisi",
+            "example": { "id": 1, "name": "Saç Kesimi" }
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "appointmentId",
+          "rating",
+          "comment",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "maskedUserName",
+          "service"
+        ]
+      },
+      "UpdateReviewDto": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "number",
+            "description": "Randevu ID - değerlendirme yapılacak randevu",
+            "example": 1
+          },
+          "rating": {
+            "type": "number",
+            "description": "Puan - 1 ile 5 arasında değer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "description": "Yorum metni - opsiyonel",
+            "example": "Harika bir hizmet aldım, çok memnun kaldım!"
+          }
+        }
+      },
+      "ModerateReviewDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Review durumu - APPROVED veya REJECTED",
+            "enum": ["PENDING", "APPROVED", "REJECTED"],
+            "example": "APPROVED"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Moderasyon nedeni - opsiyonel",
+            "example": "Uygunsuz içerik nedeniyle reddedildi"
+          }
+        },
+        "required": ["status"]
+      }
+    }
+  }
+}

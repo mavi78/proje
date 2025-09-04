@@ -1,0 +1,665 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Beauty Salon Color Palette - OKLCH Format */
+
+  /* Primary Colors - Rose Gold (Yıldız Bayan Kuaförü Ana Rengi) */
+  --color-primary-50: oklch(0.969 0.015 12.422);
+  --color-primary-100: oklch(0.941 0.03 12.58);
+  --color-primary-200: oklch(0.892 0.058 10.001);
+  --color-primary-300: oklch(0.81 0.117 11.638);
+  --color-primary-400: oklch(0.712 0.194 13.428);
+  --color-primary-500: oklch(0.645 0.246 16.439);
+  --color-primary-600: oklch(0.586 0.253 17.585);
+  --color-primary-700: oklch(0.514 0.222 16.935);
+  --color-primary-800: oklch(0.455 0.188 13.697);
+  --color-primary-900: oklch(0.41 0.159 10.272);
+  --color-primary-950: oklch(0.271 0.105 12.094);
+
+  /* Secondary Colors - Lavender Purple (Yıldız Bayan Kuaförü İkincil Rengi) */
+  --color-secondary-50: oklch(0.977 0.014 308.299);
+  --color-secondary-100: oklch(0.946 0.033 307.174);
+  --color-secondary-200: oklch(0.902 0.063 306.703);
+  --color-secondary-300: oklch(0.827 0.119 306.383);
+  --color-secondary-400: oklch(0.714 0.203 305.504);
+  --color-secondary-500: oklch(0.627 0.265 303.9);
+  --color-secondary-600: oklch(0.558 0.288 302.321);
+  --color-secondary-700: oklch(0.496 0.265 301.924);
+  --color-secondary-800: oklch(0.438 0.218 303.724);
+  --color-secondary-900: oklch(0.381 0.176 304.987);
+  --color-secondary-950: oklch(0.291 0.149 302.717);
+
+  /* Accent Colors - Champagne Gold (Yıldız Bayan Kuaförü Vurgu Rengi) */
+  --color-accent-50: oklch(0.987 0.022 95.277);
+  --color-accent-100: oklch(0.962 0.059 95.617);
+  --color-accent-200: oklch(0.924 0.12 95.746);
+  --color-accent-300: oklch(0.879 0.169 91.605);
+  --color-accent-400: oklch(0.828 0.189 84.429);
+  --color-accent-500: oklch(0.769 0.188 70.08);
+  --color-accent-600: oklch(0.666 0.179 58.318);
+  --color-accent-700: oklch(0.555 0.163 48.998);
+  --color-accent-800: oklch(0.473 0.137 46.201);
+  --color-accent-900: oklch(0.414 0.112 45.904);
+  --color-accent-950: oklch(0.279 0.077 45.635);
+
+  /* Neutral Colors - Warm Gray */
+  --color-neutral-50: oklch(0.985 0.002 85.87);
+  --color-neutral-100: oklch(0.97 0.004 85.87);
+  --color-neutral-200: oklch(0.922 0.008 85.87);
+  --color-neutral-300: oklch(0.87 0.012 85.87);
+  --color-neutral-400: oklch(0.708 0.018 85.87);
+  --color-neutral-500: oklch(0.556 0.022 85.87);
+  --color-neutral-600: oklch(0.439 0.018 85.87);
+  --color-neutral-700: oklch(0.371 0.015 85.87);
+  --color-neutral-800: oklch(0.269 0.012 85.87);
+  --color-neutral-900: oklch(0.205 0.008 85.87);
+  --color-neutral-950: oklch(0.145 0.005 85.87);
+
+  /* Success Colors - Soft Green */
+  --color-success-50: oklch(0.98 0.02 142.5);
+  --color-success-100: oklch(0.95 0.04 142.5);
+  --color-success-200: oklch(0.9 0.08 142.5);
+  --color-success-300: oklch(0.82 0.12 142.5);
+  --color-success-400: oklch(0.73 0.16 142.5);
+  --color-success-500: oklch(0.65 0.18 142.5);
+  --color-success-600: oklch(0.58 0.19 142.5);
+  --color-success-700: oklch(0.5 0.17 142.5);
+  --color-success-800: oklch(0.42 0.14 142.5);
+  --color-success-900: oklch(0.35 0.11 142.5);
+
+  /* Warning Colors - Warm Amber */
+  --color-warning-50: oklch(0.98 0.02 85.87);
+  --color-warning-100: oklch(0.95 0.04 85.87);
+  --color-warning-200: oklch(0.9 0.08 85.87);
+  --color-warning-300: oklch(0.82 0.12 85.87);
+  --color-warning-400: oklch(0.73 0.16 85.87);
+  --color-warning-500: oklch(0.65 0.18 85.87);
+  --color-warning-600: oklch(0.58 0.19 85.87);
+  --color-warning-700: oklch(0.5 0.17 85.87);
+  --color-warning-800: oklch(0.42 0.14 85.87);
+  --color-warning-900: oklch(0.35 0.11 85.87);
+
+  /* Error Colors - Soft Red */
+  --color-error-50: oklch(0.98 0.02 15.5);
+  --color-error-100: oklch(0.95 0.04 15.5);
+  --color-error-200: oklch(0.9 0.08 15.5);
+  --color-error-300: oklch(0.82 0.12 15.5);
+  --color-error-400: oklch(0.73 0.16 15.5);
+  --color-error-500: oklch(0.65 0.18 15.5);
+  --color-error-600: oklch(0.58 0.19 15.5);
+  --color-error-700: oklch(0.5 0.17 15.5);
+  --color-error-800: oklch(0.42 0.14 15.5);
+  --color-error-900: oklch(0.35 0.11 15.5);
+
+  /* Typography System */
+  --font-family-heading: "Playfair Display", "Georgia", serif;
+  --font-family-body: "Inter", "system-ui", sans-serif;
+  --font-family-luxury: "Cinzel", "Times New Roman", serif;
+  --font-family-sans: "Inter", "system-ui", sans-serif;
+  --font-family-serif: "Playfair Display", "Georgia", serif;
+  --font-family-mono: "JetBrains Mono", "Consolas", monospace;
+
+  /* Font Sizes - Fluid Typography */
+  --font-size-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --font-size-sm: clamp(0.875rem, 0.8rem + 0.375vw, 1rem);
+  --font-size-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --font-size-lg: clamp(1.125rem, 1rem + 0.625vw, 1.25rem);
+  --font-size-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+  --font-size-2xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --font-size-3xl: clamp(1.875rem, 1.6rem + 1.375vw, 2.5rem);
+  --font-size-4xl: clamp(2.25rem, 1.9rem + 1.75vw, 3rem);
+  --font-size-5xl: clamp(3rem, 2.5rem + 2.5vw, 4rem);
+  --font-size-6xl: clamp(3.75rem, 3rem + 3.75vw, 5rem);
+
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 2;
+
+  /* Letter Spacing */
+  --letter-spacing-tighter: -0.05em;
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0em;
+  --letter-spacing-wide: 0.025em;
+  --letter-spacing-wider: 0.05em;
+  --letter-spacing-widest: 0.1em;
+
+  /* Responsive Breakpoints */
+  --breakpoint-xs: 475px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1920px;
+
+  /* Spacing Scale - Salon Optimized */
+  --spacing-px: 1px;
+  --spacing-0: 0px;
+  --spacing-0-5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1-5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-2-5: 0.625rem;
+  --spacing-3: 0.75rem;
+  --spacing-3-5: 0.875rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;
+  --spacing-11: 2.75rem;
+  --spacing-12: 3rem;
+  --spacing-14: 3.5rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-28: 7rem;
+  --spacing-32: 8rem;
+  --spacing-36: 9rem;
+  --spacing-40: 10rem;
+  --spacing-44: 11rem;
+  --spacing-48: 12rem;
+  --spacing-52: 13rem;
+  --spacing-56: 14rem;
+  --spacing-60: 15rem;
+  --spacing-64: 16rem;
+  --spacing-72: 18rem;
+  --spacing-80: 20rem;
+  --spacing-96: 24rem;
+
+  /* Shadows - Luxury Design System */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-base:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-elegant:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-luxury:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+  --shadow-none: 0 0 #0000;
+
+  /* Border Radius - Elegant Curves */
+  --radius-none: 0px;
+  --radius-sm: 0.125rem;
+  --radius-base: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Animation Durations */
+  --duration-75: 75ms;
+  --duration-100: 100ms;
+  --duration-150: 150ms;
+  --duration-200: 200ms;
+  --duration-300: 300ms;
+  --duration-500: 500ms;
+  --duration-700: 700ms;
+  --duration-1000: 1000ms;
+
+  /* Animation Easing - Luxury Feel */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-elegant: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-luxury: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* Gradients - Salon Themed */
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--color-primary-500) 0%,
+    var(--color-primary-600) 100%
+  );
+  --gradient-secondary: linear-gradient(
+    135deg,
+    var(--color-secondary-500) 0%,
+    var(--color-secondary-600) 100%
+  );
+  --gradient-accent: linear-gradient(
+    135deg,
+    var(--color-accent-500) 0%,
+    var(--color-accent-600) 100%
+  );
+  --gradient-luxury: linear-gradient(
+    135deg,
+    var(--color-primary-500) 0%,
+    var(--color-secondary-500) 50%,
+    var(--color-accent-500) 100%
+  );
+  --gradient-elegant: linear-gradient(
+    45deg,
+    var(--color-primary-50) 0%,
+    var(--color-secondary-50) 100%
+  );
+  --gradient-warm: linear-gradient(
+    135deg,
+    var(--color-accent-400) 0%,
+    var(--color-primary-400) 100%
+  );
+
+  /* Z-Index Scale */
+  --z-0: 0;
+  --z-10: 10;
+  --z-20: 20;
+  --z-30: 30;
+  --z-40: 40;
+  --z-50: 50;
+  --z-auto: auto;
+
+  /* Base System Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+}
+
+/* Dark Mode Support */
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography Base Styles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-foreground);
+}
+
+h1 {
+  font-size: var(--font-size-5xl);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: var(--font-size-4xl);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+}
+
+h4 {
+  font-size: var(--font-size-2xl);
+  font-weight: 500;
+}
+
+h5 {
+  font-size: var(--font-size-xl);
+  font-weight: 500;
+}
+
+h6 {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+p {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+}
+
+/* Luxury Typography Classes */
+.font-luxury {
+  font-family: var(--font-family-luxury);
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.text-gradient-luxury {
+  background: var(--gradient-luxury);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-primary {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Focus Styles */
+*:focus {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Selection Styles */
+::selection {
+  background-color: var(--color-primary-200);
+  color: var(--color-primary-900);
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-neutral-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-300);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-400);
+}
+
+/* Utility Classes */
+.shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+
+.shadow-luxury {
+  box-shadow: var(--shadow-luxury);
+}
+
+.bg-gradient-luxury {
+  background: var(--gradient-luxury);
+}
+
+.bg-gradient-elegant {
+  background: var(--gradient-elegant);
+}
+
+.bg-gradient-warm {
+  background: var(--gradient-warm);
+}
+
+/* Animation Classes */
+.animate-elegant-entrance {
+  animation: elegantEntrance 0.8s var(--ease-elegant) forwards;
+}
+
+@keyframes elegantEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-luxury-hover {
+  transition: all 0.3s var(--ease-luxury);
+}
+
+.animate-luxury-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-luxury);
+}
+
+/* Responsive Typography */
+@media (max-width: 640px) {
+  h1 {
+    font-size: var(--font-size-4xl);
+  }
+
+  h2 {
+    font-size: var(--font-size-3xl);
+  }
+
+  h3 {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+/* Print Styles */
+@media print {
+  * {
+    background: transparent !important;
+    color: black !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Rose Color Palette - Yıldız Bayan Kuaförü Ana Renk Paleti */
+  --color-rose-50: var(--color-primary-50);
+  --color-rose-100: var(--color-primary-100);
+  --color-rose-200: var(--color-primary-200);
+  --color-rose-300: var(--color-primary-300);
+  --color-rose-400: var(--color-primary-400);
+  --color-rose-500: var(--color-primary-500);
+  --color-rose-600: var(--color-primary-600);
+  --color-rose-700: var(--color-primary-700);
+  --color-rose-800: var(--color-primary-800);
+  --color-rose-900: var(--color-primary-900);
+  --color-rose-950: var(--color-primary-950);
+
+  /* Purple Color Palette - Lavender Tones */
+  --color-purple-50: var(--color-secondary-50);
+  --color-purple-100: var(--color-secondary-100);
+  --color-purple-200: var(--color-secondary-200);
+  --color-purple-300: var(--color-secondary-300);
+  --color-purple-400: var(--color-secondary-400);
+  --color-purple-500: var(--color-secondary-500);
+  --color-purple-600: var(--color-secondary-600);
+  --color-purple-700: var(--color-secondary-700);
+  --color-purple-800: var(--color-secondary-800);
+  --color-purple-900: var(--color-secondary-900);
+  --color-purple-950: var(--color-secondary-950);
+
+  /* Amber Color Palette - Champagne Gold Tones */
+  --color-amber-50: oklch(0.987 0.022 95.277);
+  --color-amber-100: oklch(0.962 0.059 95.617);
+  --color-amber-200: oklch(0.924 0.12 95.746);
+  --color-amber-300: oklch(0.879 0.169 91.605);
+  --color-amber-400: oklch(0.828 0.189 84.429);
+  --color-amber-500: oklch(0.769 0.188 70.08);
+  --color-amber-600: oklch(0.666 0.179 58.318);
+  --color-amber-700: oklch(0.555 0.163 48.998);
+  --color-amber-800: oklch(0.473 0.137 46.201);
+  --color-amber-900: oklch(0.414 0.112 45.904);
+  --color-amber-950: oklch(0.279 0.077 45.635);
+
+  /* ShadCN/UI System Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Yıldız Bayan Kuaförü Light Theme */
+  --background: oklch(1 0 0); /* Pure white */
+  --foreground: var(--color-rose-950); /* Rose-950 for text */
+  --card: oklch(1 0 0); /* White cards */
+  --card-foreground: var(--color-rose-950); /* Rose-950 for card text */
+  --popover: oklch(1 0 0); /* White popover */
+  --popover-foreground: var(--color-rose-950); /* Rose-950 for popover text */
+
+  /* Primary: Rose Gold Theme */
+  --primary: var(--color-rose-500); /* Rose-500 */
+  --primary-foreground: oklch(1 0 0); /* White text on rose */
+
+  /* Secondary: Light Rose */
+  --secondary: var(--color-rose-50); /* Rose-50 */
+  --secondary-foreground: var(--color-rose-700); /* Rose-700 */
+
+  /* Muted: Very light rose */
+  --muted: var(--color-rose-100); /* Rose-100 */
+  --muted-foreground: var(--color-rose-800); /* Rose-800 */
+
+  /* Accent: Champagne Gold */
+  --accent: var(--color-amber-300); /* Amber-300 */
+  --accent-foreground: var(--color-amber-950); /* Amber-950 */
+
+  /* Destructive: Keep red for errors */
+  --destructive: var(--color-red-600); /* Red-600 */
+  /* Borders and inputs: Light rose tones */
+  --border: var(--color-rose-200); /* Rose-200 */
+  --input: var(--color-rose-200); /* Rose-200 */
+  --ring: var(--color-rose-500); /* Rose-500 for focus rings */
+
+  /* Charts: Salon themed colors */
+  --chart-1: var(--color-rose-500); /* Rose-500 */
+  --chart-2: var(--color-purple-500); /* Purple-500 */
+  --chart-3: var(--color-amber-500); /* Amber-500 */
+  --chart-4: var(--color-rose-400); /* Rose-400 */
+  --chart-5: var(--color-purple-400); /* Purple-400 */
+
+  /* Sidebar: Rose themed */
+  --sidebar: var(--color-rose-50); /* Rose-50 */
+  --sidebar-foreground: var(--color-rose-700); /* Rose-700 */
+  --sidebar-primary: var(--color-rose-500); /* Rose-500 */
+  --sidebar-primary-foreground: oklch(1 0 0); /* White */
+  --sidebar-accent: var(--color-rose-100); /* Rose-100 */
+  --sidebar-accent-foreground: var(--color-rose-700); /* Rose-700 */
+  --sidebar-border: var(--color-rose-200); /* Rose-200 */
+  --sidebar-ring: var(--color-rose-500); /* Rose-500 */
+}
+
+.dark {
+  /* Yıldız Bayan Kuaförü Dark Theme */
+  --background: var(--color-rose-950); /* Rose-950 dark background */
+  --foreground: var(--color-rose-50); /* Rose-50 light text */
+  --card: var(--color-rose-900); /* Rose-900 for cards */
+  --card-foreground: var(--color-rose-100); /* Rose-100 for card text */
+  --popover: var(--color-rose-900); /* Rose-900 for popover */
+  --popover-foreground: var(--color-rose-100); /* Rose-100 for popover text */
+
+  /* Primary: Lighter rose for dark mode */
+  --primary: var(--color-rose-400); /* Rose-400 */
+  --primary-foreground: var(--color-rose-950); /* Rose-950 */
+
+  /* Secondary: Dark rose */
+  --secondary: oklch(0.455 0.188 13.697); /* Rose-800 */
+  --secondary-foreground: oklch(0.969 0.015 12.422); /* Rose-50 */
+
+  /* Muted: Medium dark rose */
+  --muted: oklch(0.514 0.222 16.935); /* Rose-700 */
+  --muted-foreground: oklch(0.892 0.058 10.001); /* Rose-200 */
+
+  /* Accent: Warm amber for dark mode */
+  --accent: oklch(0.828 0.189 84.429); /* Amber-400 */
+  --accent-foreground: oklch(0.279 0.077 45.635); /* Amber-950 */
+
+  /* Destructive: Brighter red for dark mode */
+  --destructive: oklch(0.704 0.191 22.216); /* Red for errors */
+
+  /* Borders and inputs: Dark rose tones */
+  --border: oklch(0.586 0.253 17.585); /* Rose-600 */
+  --input: oklch(0.514 0.222 16.935); /* Rose-700 */
+  --ring: oklch(0.712 0.194 13.428); /* Rose-400 for focus rings */
+
+  /* Charts: Dark mode salon colors */
+  --chart-1: oklch(0.712 0.194 13.428); /* Rose-400 */
+  --chart-2: oklch(0.714 0.203 305.504); /* Purple-400 */
+  --chart-3: oklch(0.828 0.189 84.429); /* Amber-400 */
+  --chart-4: oklch(0.645 0.246 16.439); /* Rose-500 */
+  --chart-5: oklch(0.627 0.265 303.9); /* Purple-500 */
+
+  /* Sidebar: Dark rose themed */
+  --sidebar: oklch(0.41 0.159 10.272); /* Rose-900 */
+  --sidebar-foreground: oklch(0.941 0.03 12.58); /* Rose-100 */
+  --sidebar-primary: oklch(0.712 0.194 13.428); /* Rose-400 */
+  --sidebar-primary-foreground: oklch(0.271 0.105 12.094); /* Rose-950 */
+  --sidebar-accent: oklch(0.514 0.222 16.935); /* Rose-700 */
+  --sidebar-accent-foreground: oklch(0.892 0.058 10.001); /* Rose-200 */
+  --sidebar-border: oklch(0.586 0.253 17.585); /* Rose-600 */
+  --sidebar-ring: oklch(0.712 0.194 13.428); /* Rose-400 */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

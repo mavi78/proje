@@ -1,0 +1,444 @@
+// Beauty Salon Management System - Prisma Schema
+// Bu schema beauty salon yönetim sistemi için tüm veri modellerini tanımlar
+
+generator client {
+  provider        = "prisma-client-js"
+  // Prisma Accelerate için optimizasyonlar
+  // omitApi artık stable olduğu için preview feature'dan çıkarıldı
+  // metrics feature flag'i performance monitoring için eklendi
+  previewFeatures = ["relationJoins", "metrics"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Kullanıcı rolleri enum'u
+enum UserRole {
+  ADMIN // Yönetici - tam yetki
+  STAFF // Çalışan - sınırlı yetki
+  CUSTOMER // Müşteri - sadece kendi bilgileri
+}
+
+// Randevu durumları enum'u
+enum AppointmentStatus {
+  PENDING // Beklemede - onay bekliyor
+  CONFIRMED // Onaylandı - kesin randevu
+  COMPLETED // Tamamlandı - hizmet verildi
+  CANCELLED // İptal edildi
+}
+
+// Haftanın günleri enum'u
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// Ödeme yöntemleri enum'u
+enum PaymentMethod {
+  CASH // Nakit
+  CARD // Kart
+  BANK_TRANSFER // Havale/EFT
+}
+
+// Ödeme durumları enum'u
+enum PaymentStatus {
+  PENDING // Beklemede
+  COMPLETED // Tamamlandı
+  FAILED // Başarısız
+  REFUNDED // İade edildi
+}
+
+// Medya türleri enum'u
+enum MediaType {
+  IMAGE // Resim
+  VIDEO // Video
+}
+
+// İnceleme durumları enum'u
+enum ReviewStatus {
+  PENDING // Beklemede - moderasyon gerekli
+  APPROVED // Onaylandı - yayında
+  REJECTED // Reddedildi
+}
+
+/**
+ * Kullanıcı modeli - tüm sistem kullanıcıları (admin, staff, customer)
+ */
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  phone     String?
+  role      UserRole @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // İlişkiler
+  appointments                    Appointment[]
+  staff                           Staff?
+  reviews                         Review[]
+  customerNotes                   CustomerNote[]                   @relation("CustomerNotes")
+  notificationPreferences         NotificationPreference[]
+  legacyNotificationPreferences   LegacyNotificationPreferences?
+  approvalHistory                 ApprovalHistory[]                @relation("ApprovalHistory")
+  modificationHistory             ModificationHistory[]            @relation("ModificationHistory")
+
+  // İndeksler - performans optimizasyonu için
+  @@index([email])
+  @@index([role])
+  @@index([createdAt]) // Zaman bazlı sorgular için
+  @@index([firstName, lastName]) // İsim aramaları için
+  @@map("users")
+}
+
+/**
+ * Çalışan modeli - User'dan extend edilen çalışan bilgileri
+ */
+model Staff {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  specialization String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // İlişkiler
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments  Appointment[]
+  workingHours  WorkingHours[]
+  customerNotes CustomerNote[]
+
+  @@index([userId])
+  @@index([isActive])
+  @@map("staff")
+}
+
+/**
+ * Hizmet kategorisi modeli - hizmetleri gruplandırmak için
+ */
+model ServiceCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // İlişkiler
+  services Service[]
+
+  @@index([isActive])
+  @@map("service_categories")
+}
+
+/**
+ * Hizmet modeli - salon tarafından sunulan hizmetler
+ */
+model Service {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  duration    Int // dakika cinsinden süre
+  categoryId  Int? // kategori opsiyonel
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // İlişkiler
+  category     ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+
+  @@index([isActive])
+  @@index([categoryId])
+  @@map("services")
+}
+
+/**
+ * Randevu modeli - müşteri randevuları
+ */
+model Appointment {
+  id              Int               @id @default(autoincrement())
+  userId          Int? // null olabilir (kayıtsız müşteri)
+  serviceId       Int
+  staffId         Int? // null olabilir (henüz atanmamış)
+  appointmentDate DateTime
+  status          AppointmentStatus @default(PENDING)
+  trackingNumber  String            @unique @default(cuid())
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // İlişkiler
+  user                User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  service             Service               @relation(fields: [serviceId], references: [id])
+  staff               Staff?                @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  payment             Payment?
+  reviews             Review[]
+  approvalHistory     ApprovalHistory[]
+  modificationHistory ModificationHistory[]
+
+  // İndeksler
+  @@index([appointmentDate])
+  @@index([status])
+  @@index([trackingNumber])
+  @@index([userId])
+  @@index([staffId])
+  @@index([appointmentDate, status]) // Composite index for date + status queries
+  @@index([staffId, appointmentDate]) // Staff schedule queries
+  @@index([userId, status]) // User appointment history
+  @@map("appointments")
+}
+
+/**
+ * Çalışma saatleri modeli - normal ve özel günler için çalışma saatleri
+ */
+model WorkingHours {
+  id           Int        @id @default(autoincrement())
+  staffId      Int? // null ise genel salon saatleri
+  dayOfWeek    DayOfWeek?
+  startTime    String // HH:mm formatında
+  endTime      String // HH:mm formatında
+  specificDate DateTime? // özel gün için tarih
+  isSpecialDay Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // İlişkiler
+  staff Staff? @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId])
+  @@index([dayOfWeek])
+  @@index([specificDate])
+  @@map("working_hours")
+}
+
+/**
+ * Ödeme modeli - randevu ödemeleri
+ */
+model Payment {
+  id             Int           @id @default(autoincrement())
+  appointmentId  Int           @unique
+  amount         Decimal       @db.Decimal(10, 2)
+  discountAmount Decimal?      @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod
+  status         PaymentStatus @default(PENDING)
+  transactionId  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // İlişkiler
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  discount    Discount?   @relation(fields: [discountId], references: [id])
+  discountId  Int?
+
+  @@index([status])
+  @@index([appointmentId])
+  @@map("payments")
+}
+
+/**
+ * İndirim modeli - indirim kodları ve kampanyalar
+ */
+model Discount {
+  id          Int      @id @default(autoincrement())
+  name        String
+  code        String?  @unique
+  percentage  Decimal? @db.Decimal(5, 2)
+  fixedAmount Decimal? @db.Decimal(10, 2)
+  validFrom   DateTime
+  validTo     DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // İlişkiler
+  payments Payment[]
+
+  @@index([code])
+  @@index([isActive])
+  @@index([validFrom, validTo])
+  @@map("discounts")
+}
+
+/**
+ * Galeri modeli - salon çalışmalarının resimleri ve videoları
+ */
+model Gallery {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  mediaUrl    String
+  mediaType   MediaType
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([mediaType])
+  @@index([isActive])
+  @@map("gallery")
+}
+
+/**
+ * İnceleme modeli - müşteri değerlendirmeleri
+ */
+model Review {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  appointmentId Int
+  rating        Int // 1-5 arası puan
+  comment       String?
+  status        ReviewStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  // İlişkiler
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([appointmentId])
+  @@index([status])
+  @@index([rating])
+  @@map("reviews")
+}
+
+/**
+ * Müşteri notları modeli - çalışanların müşteriler hakkında tuttuğu notlar
+ */
+model CustomerNote {
+  id        Int      @id @default(autoincrement())
+  userId    Int // not hakkında olan müşteri
+  staffId   Int // notu yazan çalışan
+  note      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // İlişkiler
+  user  User  @relation("CustomerNotes", fields: [userId], references: [id], onDelete: Cascade)
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([staffId])
+  @@map("customer_notes")
+}
+
+/**
+ * Onay geçmişi modeli - randevu onay/red işlemlerinin geçmişini tutar
+ */
+model ApprovalHistory {
+  id             Int               @id @default(autoincrement())
+  appointmentId  Int
+  previousStatus AppointmentStatus
+  newStatus      AppointmentStatus
+  approverId     Int // onaylayan/reddeden kişi
+  reason         String? // onay/red nedeni
+  conflictOverridden Boolean @default(false) // çakışma göz ardı edildi mi?
+  createdAt      DateTime          @default(now())
+
+  // İlişkiler
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  approver    User        @relation("ApprovalHistory", fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@index([approverId])
+  @@index([createdAt])
+  @@index([appointmentId, createdAt]) // Randevu geçmişi sorguları için
+  @@map("approval_history")
+}
+
+/**
+ * Randevu değişiklik geçmişi modeli - randevu değişikliklerinin detaylı kaydını tutar
+ */
+model ModificationHistory {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  fieldName     String // değişen alan adı (appointmentDate, staffId, status, etc.)
+  oldValue      String? // eski değer (JSON string olarak)
+  newValue      String? // yeni değer (JSON string olarak)
+  modifierId    Int // değişikliği yapan kişi
+  reason        String? // değişiklik nedeni
+  createdAt     DateTime @default(now())
+
+  // İlişkiler
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  modifier    User        @relation("ModificationHistory", fields: [modifierId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@index([modifierId])
+  @@index([createdAt])
+  @@index([appointmentId, createdAt]) // Randevu değişiklik geçmişi sorguları için
+  @@index([fieldName]) // Alan bazlı sorgular için
+  @@map("modification_history")
+}
+
+// Bildirim kanalları enum'u
+enum NotificationChannel {
+  WEBSOCKET
+  EMAIL
+  SMS
+}
+
+/**
+ * Bildirim tercihleri modeli - kullanıcıların kanal bazlı bildirim tercihlerini saklar
+ */
+model NotificationPreference {
+  id                      Int                 @id @default(autoincrement())
+  userId                  Int
+  channel                 NotificationChannel
+  enabled                 Boolean             @default(true)
+  appointmentReminders    Boolean             @default(true)
+  appointmentConfirmations Boolean            @default(true)
+  appointmentCancellations Boolean            @default(true)
+  systemAnnouncements     Boolean             @default(true)
+  marketingMessages       Boolean             @default(false)
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  // İlişkiler
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel], name: "userId_channel")
+  @@index([userId])
+  @@index([channel])
+  @@map("notification_preferences")
+}
+
+/**
+ * Eski bildirim tercihleri modeli - geriye uyumluluk için korundu
+ */
+model LegacyNotificationPreferences {
+  id               Int     @id @default(autoincrement())
+  userId           Int     @unique
+  websocketEnabled Boolean @default(true)
+  emailEnabled     Boolean @default(true)
+  smsEnabled       Boolean @default(false)
+
+  // Bildirim türü spesifik ayarları (JSON formatında)
+  appointmentCreated     Json @default("{\"websocket\": true, \"email\": true, \"sms\": false}")
+  appointmentConfirmed   Json @default("{\"websocket\": true, \"email\": true, \"sms\": false}")
+  appointmentCancelled   Json @default("{\"websocket\": true, \"email\": true, \"sms\": true}")
+  appointmentRescheduled Json @default("{\"websocket\": true, \"email\": true, \"sms\": true}")
+  appointmentReminder    Json @default("{\"websocket\": true, \"email\": true, \"sms\": true}")
+  paymentReceived        Json @default("{\"websocket\": true, \"email\": true, \"sms\": false}")
+  reviewSubmitted        Json @default("{\"websocket\": true, \"email\": false, \"sms\": false}")
+  systemMaintenance      Json @default("{\"websocket\": true, \"email\": true, \"sms\": false}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // İlişkiler
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("legacy_notification_preferences")
+}

@@ -1,0 +1,22 @@
+# Prisma Studio Dockerfile
+# Bu Dockerfile, Prisma Studio için özel bir container oluşturur
+
+# Node.js version - Alpine Linux tabanlı hafif imaj
+ARG NODE_VERSION=20.11.0-alpine
+
+FROM node:${NODE_VERSION} AS prisma-studio
+
+# Çalışma dizinini ayarla
+WORKDIR /app
+
+# Prisma CLI'yi global olarak yükle
+RUN npm install -g prisma
+
+# Prisma schema dosyasını kopyala
+COPY prisma ./prisma
+
+# Port'u expose et
+EXPOSE 5555
+
+# Prisma Studio'yu başlat
+CMD ["npx", "prisma", "studio", "--hostname", "0.0.0.0", "--port", "5555"]
